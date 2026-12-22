@@ -6,6 +6,7 @@ css = re.search(r'<style>(.*?)</style>', built, re.S).group(1)
 css = re.sub(r'@page\{[^}]*\}\s*@media print\{.*?\}\}', '', css, flags=re.S)
 defs = re.search(r'<svg width="0" height="0".*?</defs></svg>', built, re.S).group(0)
 engine = (B/'app.js').read_text().split('// ===================== interface')[0]
+QRLIB = (B/'node_modules'/'qrcode-generator'/'dist'/'qrcode.js').read_text().split('(function (factory)')[0]  # bibliothèque QR, sans son enrobage de module
 U = lambda i: f'<svg viewBox="0 0 100 100" class="y76"><use href="#{i}"/></svg>'
 html = f'''<!DOCTYPE html>
 <html lang="fr">
@@ -117,6 +118,9 @@ html = f'''<!DOCTYPE html>
 </div></section>
 <footer class="ft"><div class="in"><span>La Belle Année · almanachs personnalisés</span><span>Ouverture prochaine des commandes</span></div></footer>
 
+<script>
+{QRLIB}
+</script>
 <script>
 {engine}
 const PHOTOS = {{}};

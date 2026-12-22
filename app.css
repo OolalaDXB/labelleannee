@@ -171,3 +171,8 @@ body.rendu .sheet.a3{zoom:.99}
 .sheet .foot .mq .lg{margin:0;vertical-align:0}
 .sheet .foot .mq b{font:900 10.5pt/1 Fraunces,serif;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
 .sheet .foot .mq i{font-style:normal;color:var(--a)}
+
+/* à droite du pied : la face, l'adresse du site et son QR code */
+.sheet .foot .dr{display:flex;align-items:center;gap:2.2mm;text-align:right}
+.sheet .foot .dr b{font-weight:500;text-transform:none;letter-spacing:.02em}
+.sheet .foot .qr{flex:none;display:block}

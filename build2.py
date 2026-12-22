@@ -7,6 +7,7 @@ defs = re.search(r'<svg width="0" height="0".*?</defs></svg>', built, re.S).grou
 import os
 FAM = os.environ.get('FAMILLE') == '1'
 JS = (B/'app.js').read_text()
+QRLIB = (B/'node_modules'/'qrcode-generator'/'dist'/'qrcode.js').read_text().split('(function (factory)')[0]  # bibliothèque QR, sans son enrobage de module
 if FAM:
     JS = JS.replace('// ===================== interface', (B/'presets-famille.js').read_text() + '\n// ===================== interface')
 FAMBTN = '<button class="btn" data-preset="raphael">Raphaël 2017</button><button class="btn" data-preset="mickael">Mickaël 1976</button>' if FAM else ''
@@ -41,6 +42,9 @@ html = f'''<!DOCTYPE html>
     <div class="wrap"><div id="out"></div></div>
   </main>
 </div>
+<script>
+{QRLIB}
+</script>
 <script>
 {JS}
 </script>

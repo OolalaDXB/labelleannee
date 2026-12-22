@@ -208,8 +208,12 @@ const embleme = (v, mm, cls) => { const T = '#1E4F5C', O = '#C9573A', M = '#E2A9
   const arcs = (cx, cy, R) => `<g fill="none" stroke="${T}" stroke-width="${b ? 5.6 : 6.2}">${R.map(r => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`).join('')}</g>`;
   const filets = (cx, cy, R) => b ? `<circle cx="${cx}" cy="${cy}" r="${cy === 56 ? 10 : 6.5}" fill="${O}"/>` : `<g fill="none" stroke-width="1.7">${R.map((r, i) => `<circle cx="${cx}" cy="${cy}" r="${r}" stroke="${i % 2 ? M : O}"/>`).join('')}</g>`;
   return `<svg class="${cls || 'lg'}" viewBox="0 0 100 100"${mm ? ` style="width:${mm}mm;height:${mm}mm"` : ''} aria-hidden="true"><defs><clipPath id="${id}"><rect width="100" height="100" rx="13"/></clipPath></defs><g clip-path="url(#${id})"><rect width="100" height="100" fill="${F}"/>${arcs(50, 56, [24, 35, 46, 57, 68])}${filets(50, 56, [29.5, 40.5, 51.5])}${b ? '' : `<circle cx="50" cy="56" r="17" fill="${M}"/><circle cx="50" cy="56" r="9.5" fill="${O}"/>`}<circle cx="0" cy="100" r="50" fill="${F}"/><circle cx="100" cy="100" r="50" fill="${F}"/>${arcs(0, 100, [13, 24, 35, 46])}${arcs(100, 100, [13, 24, 35, 46])}${filets(0, 100, [18.5, 29.5, 40.5])}${filets(100, 100, [18.5, 29.5, 40.5])}</g>${b ? `<rect x=".6" y=".6" width="98.8" height="98.8" rx="12.6" fill="none" stroke="${T}" stroke-width="1.2"/>` : ''}</svg>`; };
-// Pied de planche : la marque à gauche (emblème + nom), le destinataire et la mention au centre, la face à droite.
-const foot = (P, txt, n) => `<div class="foot"><span class="mq">${embleme(P.embleme, 6.5)}<b>La Belle Année<i>.</i></b></span><span>Pour ${esc(P.prenom) || '…'} · ${txt}</span><span>${n}</span></div>`;
+// Adresse imprimée en pied de planche, et son QR code (bibliothèque qrcode-generator, incluse dans la page ; absente, le QR est simplement omis).
+const SITE_WEB = 'labelleannee.com';
+let qrCache;
+const qrSite = mm => { if (typeof qrcode !== 'function') return ''; if (!qrCache) { const q = qrcode(0, 'M'); q.addData('https://' + SITE_WEB); q.make(); const n = q.getModuleCount(), m = 2; let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`; qrCache = [n + 2 * m, d]; } return `<svg class="qr" viewBox="0 0 ${qrCache[0]} ${qrCache[0]}" style="width:${mm}mm;height:${mm}mm" shape-rendering="crispEdges"><rect width="${qrCache[0]}" height="${qrCache[0]}" fill="#fff"/><path d="${qrCache[1]}" fill="#111"/></svg>`; };
+// Pied de planche : la marque à gauche (emblème + nom), le destinataire et la mention au centre ; à droite la face, l'adresse du site et son QR code.
+const foot = (P, txt, n) => `<div class="foot"><span class="mq">${embleme(P.embleme, 6.5)}<b>La Belle Année<i>.</i></b></span><span>Pour ${esc(P.prenom) || '…'} · ${txt}</span><span class="dr"><span>${n}<br><b>${SITE_WEB}</b></span>${qrSite(10)}</span></div>`;
 
 // ---------- gabarit 1 : le monde ----------
 function world(P) {
@@ -296,7 +300,7 @@ function coin(P, land) {
   return `<section class="sheet coin ${land ? 'land ' : ''}${Y.cls}" data-w="${W}" data-h="${H}">
   <div class="chead"><div class="yr">${Y.year}</div><div><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${F.age} ans en ${THIS} · né${F.e} ${F.full ? 'le' : 'en'} ${F.date}</em></div><div class="tag">Édition petit coin<br>à lire un peu chaque jour</div></div>
   ${frise(Y, F, 1)}
-  <div class="cbody" data-top="94" data-left="10" data-cols="${cols}" data-w="${W - 20}" data-h="${H - 94 - 15}">${cards.map(c => `<div class="cc">${c}</div>`).join('')}</div>
+  <div class="cbody" data-top="94" data-left="10" data-cols="${cols}" data-w="${W - 20}" data-h="${H - 94 - 21}">${cards.map(c => `<div class="cc">${c}</div>`).join('')}</div>
   ${foot(P, `≈ : ordre de grandeur · sources : ${Y.sources}`, 'Petit coin')}</section>`;
 }
 // Ajustement automatique : la plus grande échelle pour laquelle tout tient dans la planche.
@@ -305,7 +309,7 @@ const enA3 = html => html.replace('class="sheet ', 'class="sheet a3 ').replace('
 // « 21 août », « 1er avril », « Décembre » : rang dans l'année, pour trier la liste des événements
 const quand = d => { const x = String(d).toLowerCase(), m = MOIS.findIndex(n => x.includes(n)); return (m < 0 ? 0 : m) * 32 + (parseInt(x, 10) || 0); };
 const liste = L => `<div class="evl">${L.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
-const corpsA4 = (haut, cartes) => `<div class="cbody" data-top="${haut}" data-left="9" data-cols="2" data-max="1.12" data-w="192" data-h="${297 - haut - 19}">${cartes.filter(Boolean).map(c => `<div class="cc">${c}</div>`).join('')}</div>`;
+const corpsA4 = (haut, cartes) => `<div class="cbody" data-top="${haut}" data-left="9" data-cols="2" data-max="1.12" data-w="192" data-h="${297 - haut - 24}">${cartes.filter(Boolean).map(c => `<div class="cc">${c}</div>`).join('')}</div>`;
 function mondeA4(P) {
   P = complet(P);
   const F = facts(P), Y = F.Y, T = k => !Array.isArray(P.themes) || !P.themes.length || P.themes.includes(k);
