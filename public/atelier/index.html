@@ -712,6 +712,8 @@ function coin(P, land) {
 // Ajustement automatique : la plus grande échelle pour laquelle tout tient dans la planche.
 // ---------- formats : A4 (gabarits dédiés ci-dessous) et A3 (les planches 30 × 40 ramenées à 297 × 420) ----------
 const enA3 = html => html.replace('class="sheet ', 'class="sheet a3 ').replace('data-w="300" data-h="400"', 'data-w="297" data-h="420"');
+// « 21 août », « 1er avril », « Décembre » : rang dans l'année, pour trier la liste des événements
+const quand = d => { const x = String(d).toLowerCase(), m = MOIS.findIndex(n => x.includes(n)); return (m < 0 ? 0 : m) * 32 + (parseInt(x, 10) || 0); };
 const liste = L => `<div class="evl">${L.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
 const corpsA4 = (haut, cartes) => `<div class="cbody" data-top="${haut}" data-left="9" data-cols="2" data-max="1.12" data-w="192" data-h="${297 - haut - 19}">${cartes.filter(Boolean).map(c => `<div class="cc">${c}</div>`).join('')}</div>`;
 function mondeA4(P) {
@@ -720,7 +722,7 @@ function mondeA4(P) {
   return `<section class="sheet coin a4 ${Y.cls}" data-w="210" data-h="297">
   <div class="chead"><div class="yr">${Y.year}</div><div><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${dire(Y.tagline, F.m, F.e)}</em></div><div class="tag">${F.age} ans<br>${F.m === '' ? THIS : MOIS[F.m] + ' ' + THIS}</div></div>
   ${corpsA4(42, [
-    `<span class="fig">L'année en douze mois</span>${liste([...Y.events].sort((a, b) => a[0] - b[0]).map(e => [e[4], e[5]]))}`,
+    `<span class="fig">L'année en douze mois</span>${liste([...Y.events].sort((a, b) => quand(a[4]) - quand(b[4])).map(e => [e[4], e[5]]))}`,
     `<span class="fig">${Y.news.mast}</span><div class="une"><h2>${Y.news.h}</h2>${u(Y.news.pic)}<p>${Y.news.p}</p></div><span class="hand" style="margin-top:1.5mm">${dire(Y.newsHand, F.m, F.e)}</span>`,
     T('quotidien') && `<span class="fig">Dans le porte-monnaie</span>${receipt(Y, F)}`,
     T('cinema') && `<span class="fig">Au cinéma</span>${ticket(Y, F)}${Y.cinema}`,
