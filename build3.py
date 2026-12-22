@@ -190,3 +190,7 @@ c && k ? voir() : ($('#l1').textContent = 'Commande introuvable.', $('#box').tex
 (B/'public'/'merci').mkdir(exist_ok=True)
 (B/'public'/'merci'/'index.html').write_text(merci)
 print(len(html)//1024, 'KB')
+
+# page où les proches écrivent leur mot (lien d'invitation)
+(B/'public'/'mot').mkdir(exist_ok=True)
+(B/'public'/'mot'/'index.html').write_text((B/'mot.html').read_text().replace('/*FONTS*/', FONTS).replace('/*CSS*/', (B/'landing.css').read_text()))

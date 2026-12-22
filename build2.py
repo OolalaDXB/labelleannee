@@ -36,6 +36,7 @@ html = f'''<!DOCTYPE html>
     <div class="steps"><b>1 · Composer</b><span>→ 2 · Relire (bon à tirer)</span><span>→ 3 · Commander</span></div>
     <div class="top"><div id="tabs" class="btns" style="margin:0"></div><span class="sp"></span><button class="btn go" id="save" hidden>Enregistrer le fichier imprimable</button><button class="btn go" id="print" hidden>Imprimer ou enregistrer en PDF</button></div>
     <div class="status" id="status" style="margin-bottom:10px"></div>
+    <div class="cmd" id="brouillon" hidden><button class="btn" id="b-sauver">Enregistrer mon brouillon</button><button class="btn" id="b-lien" hidden>Copier le lien de mon brouillon</button><span id="b-info" style="flex-basis:100%;color:#6b5a4a;font-size:13px"></span></div>
     <div class="cmd" id="cmd" hidden><select id="produit" aria-label="Format"></select><label><input type="checkbox" id="bat"> J'ai relu ma planche, c'est mon bon à tirer</label><button class="btn go" id="commander" disabled>Commander</button><span id="cmdinfo"></span></div>
     <div class="wrap"><div id="out"></div></div>
   </main>

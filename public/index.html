@@ -296,6 +296,13 @@ body.rendu .sheet{zoom:1;margin:var(--fp,0);box-shadow:0 0 0 var(--fp,0) var(--p
 
 .side input::placeholder,.side textarea::placeholder{color:#a89a86;font-style:italic}
 
+/* brouillon et messages des proches */
+body.rendu #brouillon{display:none!important}
+.inv{display:grid;gap:8px;background:#fff;border:1px solid #d9d0bf;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:13px}
+.inv>span{color:#6b5a4a}
+.ctb{border-top:1px dashed #d9d0bf;padding-top:8px}.ctb p{margin:2px 0 6px;white-space:pre-wrap}
+.inv .btns{margin:0;gap:6px}.inv .btn{padding:5px 10px;font-size:12.5px}
+
 
 /* ---------- La Belle Année : page d'accueil ---------- */
 html{scroll-behavior:smooth}
@@ -547,6 +554,7 @@ async function chargerAnnees() {
     return true;
   } catch (err) { return false; }
 }
+const rpc = async (f, a) => { const r = await fetch(`${BASE.url}/rest/v1/rpc/${f}`, { method: 'POST', headers: { apikey: BASE.cle, 'content-type': 'application/json' }, body: JSON.stringify(a) }); if (!r.ok) { const e = new Error(f); e.status = r.status; throw e; } const t = await r.text(); return t ? JSON.parse(t) : null; };
 // Phrase d'une fiche d'année : { defaut, cas: [{ de, a, texte }] } ; un cas s'applique si le mois de naissance (0 à 11) est connu et dans l'intervalle. {e} = accord.
 const dire = (s, m, e) => ((s.cas || []).find(c => m !== '' && m >= c.de && m <= c.a)?.texte ?? s.defaut).replaceAll('{e}', e);
 // Fiches d'année : uniquement des données (JSON), pour pouvoir vivre dans la base (table lba_annees). Celles-ci servent de secours hors ligne.

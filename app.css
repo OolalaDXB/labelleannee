@@ -86,3 +86,10 @@ body.rendu .app,body.rendu .wrap{display:block}body.rendu .main,body.rendu .wrap
 body.rendu .sheet{zoom:1;margin:var(--fp,0);box-shadow:0 0 0 var(--fp,0) var(--paper);overflow:clip;overflow-clip-margin:var(--fp,0);break-after:auto}
 
 .side input::placeholder,.side textarea::placeholder{color:#a89a86;font-style:italic}
+
+/* brouillon et messages des proches */
+body.rendu #brouillon{display:none!important}
+.inv{display:grid;gap:8px;background:#fff;border:1px solid #d9d0bf;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:13px}
+.inv>span{color:#6b5a4a}
+.ctb{border-top:1px dashed #d9d0bf;padding-top:8px}.ctb p{margin:2px 0 6px;white-space:pre-wrap}
+.inv .btns{margin:0;gap:6px}.inv .btn{padding:5px 10px;font-size:12.5px}

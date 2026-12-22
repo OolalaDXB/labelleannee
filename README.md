@@ -43,6 +43,13 @@ Projet `ffmvwzkvkzgdgejdtfyu`, partagé avec d'autres tables (`bd_*`) : tout ce 
 - Le site et le serveur lisent les fiches publiées dans `lba_annees` ; celles de `app.js` ne servent que de secours si la base est injoignable. Ouvrir une année = insérer sa fiche (même structure JSON) puis passer `publiee` à vrai, sans redéploiement. Une fiche contient des fragments HTML : seule la clé secrète peut écrire dans cette table.
 - `lba_commandes` n'a aucune règle d'accès public : seules les fonctions serveur y touchent, avec la clé secrète.
 
+## Brouillons et mots des proches
+
+- `supabase/migrations/0002_lba_brouillons_contributions.sql` : tables `lba_brouillons` et `lba_contributions`, sans accès direct ; tout passe par cinq fonctions (`lba_brouillon_enregistrer`, `lba_brouillon_lire`, `lba_invitation_lire`, `lba_contribuer`, `lba_contribution_supprimer`) appelées par le navigateur avec la clé publique.
+- Le brouillon se retrouve par son lien privé `/atelier/?b=<jeton>` (sans compte, sans photos). Le lien d'invitation `/mot/?i=<invite>` permet seulement d'écrire un mot (prénom + 160 caractères), jamais de voir la planche.
+- Un brouillon non modifié depuis 90 jours est supprimé avec ses messages. Maximum 30 messages par brouillon.
+- Tant que la migration n'est pas appliquée, l'atelier masque ces fonctions.
+
 ## Commande, paiement, impression
 
 | Fichier | Rôle |

@@ -26,6 +26,7 @@ async function chargerAnnees() {
     return true;
   } catch (err) { return false; }
 }
+const rpc = async (f, a) => { const r = await fetch(`${BASE.url}/rest/v1/rpc/${f}`, { method: 'POST', headers: { apikey: BASE.cle, 'content-type': 'application/json' }, body: JSON.stringify(a) }); if (!r.ok) { const e = new Error(f); e.status = r.status; throw e; } const t = await r.text(); return t ? JSON.parse(t) : null; };
 // Phrase d'une fiche d'année : { defaut, cas: [{ de, a, texte }] } ; un cas s'applique si le mois de naissance (0 à 11) est connu et dans l'intervalle. {e} = accord.
 const dire = (s, m, e) => ((s.cas || []).find(c => m !== '' && m >= c.de && m <= c.a)?.texte ?? s.defaut).replaceAll('{e}', e);
 // Fiches d'année : uniquement des données (JSON), pour pouvoir vivre dans la base (table lba_annees). Celles-ci servent de secours hors ligne.
@@ -303,6 +304,7 @@ const PHOTOS = {};
 let FP = 0; // fond perdu en mm (rendu d'impression uniquement)
 const SITE = !window.claude && /^https?:$/.test(location.protocol); // site public : commande au lieu de l'impression libre
 let OFFRE = null;
+let BR = null, CONTRIB = [], BROUILLONS = false; // brouillon enregistré { jeton, invite }, messages reçus, service disponible
 const $ = s => document.querySelector(s);
 const ICONS = [['photo', 'Photo'], ['i-piano', 'Piano'], ['i-drums', 'Batterie'], ['i-sail', 'Voilier'], ['i-ball', 'Ballon'], ['i-face', 'Visage'], ['i-baby', 'Bébé'], ['i-cake', 'Gâteau']];
 
@@ -341,7 +343,9 @@ function form() {
     <label for="f-clin">Clin d'œil manuscrit (planche du monde)</label><input id="f-clin" data-k="clin" value="${v('clin')}">
     <label for="f-ref76">Libellé de 1976 dans la comparaison (planche 2017)</label><input id="f-ref76" data-k="ref76" value="${v('ref76')}" placeholder="l'année de Papa">
   </details>
-  <details><summary>Le courrier des proches</summary>
+  <details${BR ? ' open' : ''}><summary>Le courrier des proches</summary>
+    ${BR ? `<div class="inv"><b>Invite les proches à écrire leur mot</b><span>Ce lien ne montre pas la planche. Chacun écrit son prénom et un message court.</span><div class="btns"><button class="btn" data-copie="${location.origin}/mot/?i=${BR.invite}">Copier le lien d'invitation</button><button class="btn" id="b-recharger">Voir les nouveaux messages</button></div>
+    ${CONTRIB.length ? CONTRIB.map(c => `<div class="ctb"><b>${esc(c.de)}</b><p>${esc(c.message)}</p><div class="btns">${[0, 1, 2].map(i => `<button class="btn" data-pose="${c.id}:${i}">Carte ${i + 1}</button>`).join('')}<button class="btn" data-ote="${c.id}">Supprimer</button></div></div>`).join('') : '<span>Aucun message reçu pour l\'instant.</span>'}</div>` : SITE && BROUILLONS ? `<p class="hint">Enregistre ton brouillon pour obtenir un lien d'invitation : les proches écriront leur mot eux-mêmes.</p>` : ''}
     ${P.messages.map((g, i) => `<div class="row" style="grid-template-columns:1fr 2fr"><div><label for="m-d${i}">De</label><input id="m-d${i}" data-m="${i}" data-k="de" value="${esc(g.de)}"></div><div><label for="m-t${i}">Message</label><textarea id="m-t${i}" data-m="${i}" data-k="t">${esc(g.t)}</textarea></div></div>`).join('')}
   </details>`;
 }
@@ -366,7 +370,7 @@ function draw() {
   fitZoom();
   const k = fitCoin($('#out'));
   $('#status').textContent = `${TPL[S.tpl][0]} · ${sh.dataset.w} × ${sh.dataset.h} mm${k ? ' · échelle auto ' + Math.round(k * 100) + ' %' : ''}`;
-  if (SITE) { offres(); try { localStorage.setItem('lba2', JSON.stringify(S)); } catch (err) {} }
+  if (SITE) { offres(); try { localStorage.setItem('lba2', JSON.stringify(S)); } catch (err) {} if (BR) { clearTimeout(tSauve); tSauve = setTimeout(() => sauver(true), 2500); } }
 }
 let timer; const later2 = () => { clearTimeout(timer); timer = setTimeout(draw, 120); };
 
@@ -385,6 +389,11 @@ document.addEventListener('click', async e => {
   if (b.dataset.tpl) { S.tpl = b.dataset.tpl; tabs(); draw(); }
   if (b.dataset.preset) { S.P = JSON.parse(JSON.stringify(PRESETS[b.dataset.preset])); for (const k in PHOTOS) delete PHOTOS[k]; form(); draw(); }
   if (b.id === 'commander') commander();
+  if (b.id === 'b-sauver') sauver(false);
+  if (b.dataset.copie) copier(b);
+  if (b.id === 'b-recharger' && BR) { try { CONTRIB = (await rpc('lba_brouillon_lire', { p_jeton: BR.jeton })).contributions || []; } catch (err) {} form(); }
+  if (b.dataset.pose) { const [id, i] = b.dataset.pose.split(':'), c = CONTRIB.find(x => String(x.id) === id); if (c) { S.P.messages[+i] = { de: c.de, t: c.message }; form(); draw(); } }
+  if (b.dataset.ote && BR) { try { await rpc('lba_contribution_supprimer', { p_jeton: BR.jeton, p_id: +b.dataset.ote }); CONTRIB = CONTRIB.filter(x => String(x.id) !== b.dataset.ote); } catch (err) {} form(); }
   if (b.id === 'print') { try { window.print(); } catch (err) {} }
   if (b.id === 'save') {
     const sh = $('#out .sheet'), css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
@@ -405,6 +414,40 @@ function lirePhoto(f, cb) {
   };
   im.onerror = () => { URL.revokeObjectURL(u); $('#status').textContent = 'Cette image ne peut pas être lue.'; };
   im.src = u;
+}
+
+// ---------- brouillon et contributions des proches ----------
+let tSauve;
+const heure = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+function etatBrouillon(msg) {
+  $('#brouillon').hidden = !BROUILLONS;
+  $('#b-sauver').textContent = BR ? 'Enregistrer' : 'Enregistrer mon brouillon';
+  $('#b-lien').hidden = !BR; if (BR) $('#b-lien').dataset.copie = `${location.origin}/atelier/?b=${BR.jeton}`;
+  $('#b-info').textContent = msg || (BR ? 'Brouillon enregistré. Garde son lien pour le retrouver, sans les photos.' : 'Pour reprendre plus tard et inviter les proches à écrire leur mot.');
+}
+async function sauver(auto) {
+  try {
+    const d = await rpc('lba_brouillon_enregistrer', { p_jeton: BR ? BR.jeton : null, p_tpl: S.tpl, p_composition: S.P }), neuf = !BR;
+    BR = d; history.replaceState(null, '', `?b=${d.jeton}`); try { localStorage.setItem('lba-b', d.jeton); } catch (err) {}
+    etatBrouillon(`Brouillon enregistré à ${heure()}. Les photos ne sont pas conservées dans le brouillon.`);
+    if (neuf) form();
+  } catch (err) { if (!auto) etatBrouillon('Enregistrement impossible pour le moment. Réessaie dans un instant.'); }
+}
+async function ouvrirBrouillon(jeton, discret) {
+  try {
+    const d = await rpc('lba_brouillon_lire', { p_jeton: jeton });
+    if (!d) { if (!discret) etatBrouillon('Ce brouillon est introuvable ou a expiré.'); try { localStorage.removeItem('lba-b'); } catch (err) {} return; }
+    const P = d.composition;
+    if (P && DATA[P.annee] && Array.isArray(P.tribu) && Array.isArray(P.messages) && Array.isArray(P.caps)) S = { tpl: TPL[d.tpl] ? d.tpl : S.tpl, P };
+    BR = { jeton: d.jeton, invite: d.invite }; CONTRIB = d.contributions || [];
+    history.replaceState(null, '', `?b=${d.jeton}`); form(); tabs(); draw(); etatBrouillon();
+  } catch (err) { if (!discret) etatBrouillon('Ce brouillon ne peut pas être ouvert pour le moment.'); }
+}
+async function copier(b) {
+  const t = b.dataset.copie, avant = b.textContent;
+  try { if (navigator.share && b.dataset.partage) await navigator.share({ url: t }); else await navigator.clipboard.writeText(t); b.textContent = 'Lien copié'; }
+  catch (err) { prompt('Copie ce lien :', t); }
+  setTimeout(() => { b.textContent = avant; }, 1800);
 }
 
 // ---------- commande (site public) ----------
@@ -454,6 +497,13 @@ function start(d) {
   form(); tabs(); draw();
   chargerAnnees().then(ok => { if (!ok) return; if (!DATA[S.P.annee]) S.P.annee = +Object.keys(DATA).at(-1); form(); draw(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  if (SITE) { // les brouillons n'apparaissent que si le service répond
+    rpc('lba_invitation_lire', { p_invite: '00000000-0000-0000-0000-000000000000' }).then(() => {
+      BROUILLONS = true; etatBrouillon(); form();
+      let j = new URLSearchParams(location.search).get('b'); const lien = !!j; try { j = j || localStorage.getItem('lba-b'); } catch (err) {}
+      if (j && /^[0-9a-f-]{36}$/.test(j)) ouvrirBrouillon(j, !lien);
+    }).catch(() => {});
+  }
   if (SITE) { $('#cmd').hidden = false; fetch('/api/commande').then(r => r.json()).then(o => { OFFRE = o; offres(); }).catch(() => { $('#cmd').hidden = true; }); }
   else if (window.self === window.top) $('#print').hidden = false;
   window.claude?.use?.('downloads').then(x => { if (x) { DL = x; $('#save').hidden = false; } }).catch(() => {});
