@@ -11,6 +11,6 @@ Object.assign(PRESETS, {
     moi: 3, accueil: `Papa : Mickaël · Maman : Darya. Ta grande sœur Louise, née en 2014, a fêté ses 3 ans l'année de ton arrivée.`, jalons: `2017 | La famille s'installe à Dubaï\n2018 | Première visite en Russie\n2020 | Première rentrée des classes\n2021 | À vélo sans les petites roues (avril)\n2026 | Installation à Vannes`,
     pays: 'France, Géorgie, Russie, Oman, Île Maurice, Ouzbékistan, Indonésie (Bali), Portugal, Grèce, Italie, Slovénie, Serbie, Singapour, Émirats arabes unis, Norvège, Croatie',
     lieuA: 'Vannes', lieuB: 'Dubaï', trajet: 'PAR → DXB', anneeDepart: '2017', passagers: 'Papa, Maman, Louise (3 ans), toi (bébé)', carteInfo: '', carteNote: '',
-    caps: ['Moi, tout neuf', 'Louise, 3 ans, et moi', `Moi, aujourd'hui`], souvenir: '', anecdote: '', clin: `Deux marins bretons sur les timbres : c'est ton côté Bretagne.`, ref76: `l'année de Papa`,
+    caps: ['Moi, tout neuf', 'Louise, 3 ans, et moi', `Moi, aujourd'hui`], souvenir: `2017 a transformé nos vies pour toujours !!`, anecdote: '', clin: `Deux marins bretons sur les timbres : c'est ton côté Bretagne.`, ref76: `l'année de Papa`,
     messages: [{ de: 'Papa', t: `Je veux au moins encore 9 années de Câlins ! Je t'aime mon Poussin` }, { de: 'Maman', t: `Continue à nous apporter du Bonheur tous les jours mon Fils adoré` }, { de: 'Louise', t: `Je t'aime mon Choupinou même si tu es relou !` }] }
 });

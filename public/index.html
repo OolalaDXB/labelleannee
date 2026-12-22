@@ -333,8 +333,13 @@ body.rendu .sheet.a3{zoom:.99}
 .trb img,.trb i,.trb svg{width:15mm;height:15mm;border-radius:50%;display:block;margin:0 auto 1mm;object-fit:cover;object-position:50% 22%}
 .trb b{display:block;font:800 9pt/1.1 var(--disp)}
 .vol{display:flex;align-items:center;gap:1.5mm;margin-top:1.5mm;flex-wrap:wrap}.vol svg{width:9mm;height:4mm}
-.msg{border:.3mm dashed color-mix(in srgb,var(--ink) 45%,transparent);border-radius:1.5mm;padding:1.8mm 2.5mm;margin-top:1.8mm;background:#fffdf7}
-.msg b{display:block;text-align:right;font:700 8pt var(--disp)}
+.msg{display:grid;grid-template-columns:1fr auto;gap:3mm;align-items:center;background:#fffdf7;border:.35mm solid var(--ink);border-radius:1mm;padding:2.6mm 3mm 2.2mm;margin:2.8mm 1mm 0;box-shadow:.8mm 1mm 0 rgba(0,0,0,.13);background-image:repeating-linear-gradient(transparent 0 5.6mm,color-mix(in srgb,var(--ink) 14%,transparent) 5.6mm 5.8mm)}
+.msg:nth-of-type(odd){transform:rotate(-.7deg)}.msg:nth-of-type(even){transform:rotate(.6deg)}
+.msg .hand{display:block;font-size:13.5pt;line-height:5.8mm;color:var(--d);text-wrap:balance;margin:0}
+.msg b{display:block;text-align:right;font:700 13pt/5.8mm Caveat,cursive;color:var(--ink)}
+.msg .st{width:12mm;height:14.5mm;border:.3mm dashed var(--ink);display:grid;place-items:center;background:var(--paper)}.msg .st svg{width:8.5mm;height:8.5mm}
+.souv{background:color-mix(in srgb,var(--b) 24%,transparent);border-radius:2mm;padding:3.2mm 4mm;transform:rotate(-.5deg);text-align:center}
+.souv .hand{display:block;font-size:16pt;line-height:1.1;text-wrap:balance;color:var(--ink);margin:0}
 
 
 /* ---------- La Belle Année : page d'accueil ---------- */
@@ -893,8 +898,8 @@ function histoireA4(P) {
     paysDe(P).length ? `<span class="fig">Déjà ${paysDe(P).length} pays visités</span><div class="later">${paysDe(P).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '',
     P.lieuA && P.lieuB ? `<span class="fig">Tes deux ports d'attache</span><div class="obj">${u('i-light')}<div><b>${esc(P.lieuA)} ↔ ${esc(P.lieuB)}</b><span>${esc(P.carteNote)}${P.carteInfo ? ' (' + esc(P.carteInfo).toLowerCase() + ')' : ''}</span></div></div>${P.trajet ? `<div class="sm vol">${u('i-plane')}<b>${esc(P.trajet)}</b>${P.anneeDepart ? ' · ' + esc(P.anneeDepart) : ''}${P.passagers ? ' · ' + esc(P.passagers) : ''}</div>` : ''}` : '',
     `<span class="fig">Depuis que tu es là</span><div class="cmp"><div class="h">${Y.year}</div><div></div><div class="h" style="text-align:left">${THIS}</div>${[[F.m !== '' ? MOIS[F.m] : 'ton arrivée', '', `${F.age} ans`, F.days ? `soit ${fr(F.days)} jours` : `et ${F.age} tours de Soleil`], ...Y.compare].map(c => `<div><b>${c[0]}</b>${c[1]}</div><div class="ar">→</div><div><b>${c[2]}</b>${c[3]}</div>`).join('')}</div><div class="sm" style="margin-top:2mm"><b>Habitants sur Terre :</b> ${Y.popTxt} milliards à ta naissance, 8,2 aujourd'hui.</div>`,
-    `<span class="fig">Souvenirs</span><span class="hand"${P.souvenir ? '' : ' style="opacity:.55"'}>${P.souvenir ? fin(P.souvenir) : 'Un souvenir de famille, en une phrase, s\'écrit ici.'}</span>${P.anecdote ? `<div class="sm" style="margin-top:1.5mm">${fin(P.anecdote)}</div>` : ''}`,
-    `<span class="fig">Le courrier des proches</span>${P.messages.map(g => `<div class="msg"><span class="hand"${g.t ? '' : ' style="opacity:.5"'}>${g.t ? fin(g.t) : `Le message de ${esc(g.de) || 'ton proche'} s'écrit ici…`}</span>${g.de ? `<b>${esc(g.de)}</b>` : ''}</div>`).join('')}`,
+    `<span class="fig">Le souvenir de la famille</span><div class="souv"><span class="hand"${P.souvenir ? '' : ' style="opacity:.55"'}>${P.souvenir ? fin(P.souvenir) : 'Un souvenir de famille, en une phrase, s\'écrit ici.'}</span></div>${P.anecdote ? `<div class="sm" style="margin-top:1.5mm">${fin(P.anecdote)}</div>` : ''}`,
+    `<span class="fig">Le courrier des proches</span>${P.messages.map((g, i) => `<div class="msg"><div><span class="hand"${g.t ? '' : ' style="opacity:.5"'}>${g.t ? fin(g.t) : `Le message de ${esc(g.de) || 'ton proche'} s'écrit ici…`}</span>${g.de ? `<b>${esc(g.de)}</b>` : ''}</div><div class="st">${u(['i-sun', 'i-piano', 'i-drums'][i] || 'i-sun')}</div></div>`).join('')}`,
   ])}
   ${foot(P, 'Contenu familial fourni par la famille · rien n\'est inventé', 'Verso · la petite histoire')}</section>`;
 }
