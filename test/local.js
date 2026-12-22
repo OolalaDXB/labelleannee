@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-Object.assign(process.env, { SUPABASE_URL: 'https://sb.test', SUPABASE_SECRET_KEY: 'sk', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x', GELATO_API_KEY: 'g', GELATO_UID_PORTRAIT: 'uid-portrait', GELATO_UID_PAYSAGE: 'uid-paysage', GELATO_UID_RECTO_VERSO: 'uid-recto-verso', SITE_URL: 'https://site.test' });
+Object.assign(process.env, { SUPABASE_URL: 'https://sb.test', SUPABASE_SECRET_KEY: 'sk', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x', GELATO_API_KEY: 'g', GELATO_UID_PORTRAIT: 'uid-portrait', GELATO_UID_PAYSAGE: 'uid-paysage', GELATO_UID_RV_A4: 'uid-rv-a4', GELATO_UID_RV_A3: 'uid-rv-a3', SITE_URL: 'https://site.test' });
 process.env.CHROME_PATH ||= '/usr/bin/google-chrome';
 
 // fiches d'année telles que la base les sert, avec une marque pour prouver que le PDF vient bien de la base
@@ -66,9 +66,9 @@ async function parcours(produit, tpl, photos) {
 }
 
 let [id, c] = await parcours('planche', 'histoire', { 0: jpeg, t0: jpeg });
-assert.equal(c.statut, 'chez_imprimeur', c.erreur); assert.equal(c.fichiers.length, 1); assert.deepEqual(c.planches, ['monde+histoire']); assert.ok(c.photos_supprimees_le);
+assert.equal(c.statut, 'chez_imprimeur', c.erreur); assert.equal(c.fichiers.length, 1); assert.deepEqual(c.planches, ['monde+histoire@a4']); assert.ok(c.photos_supprimees_le);
 assert.equal([...fichiers.keys()].filter(k => k.startsWith('photos/')).length, 0, 'photos supprimées');
-assert.equal(GELATO.orderType, 'draft'); assert.equal(GELATO.items.length, 1); assert.equal(GELATO.items[0].productUid, 'uid-recto-verso'); assert.equal(GELATO.shippingAddress.lastName, 'Martin');
+assert.equal(GELATO.orderType, 'draft'); assert.equal(GELATO.items.length, 1); assert.equal(GELATO.items[0].productUid, 'uid-rv-a4'); assert.equal(GELATO.shippingAddress.lastName, 'Martin');
 assert.equal(SESSION['shipping_options[0][shipping_rate_data][fixed_amount][amount]'], '490');
 const pdf = fichiers.get(c.fichiers[0]); assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
 fs.mkdirSync('/tmp/lba', { recursive: true }); fs.writeFileSync('/tmp/lba/commande-recto-verso.pdf', pdf);
@@ -86,6 +86,7 @@ await hook.POST(new Request('https://site.test/api/stripe', { method: 'POST', bo
 assert.equal(c.statut, 'annulee'); assert.equal([...fichiers.keys()].filter(k => k.startsWith('photos/')).length, 0);
 
 // 4. fichiers de démonstration avec et sans fond perdu
-const demo = await rendre([{ demo: 'camille', tpl: 'monde', fp: 3 }, { demo: 'helene', tpl: 'coinP', fp: 3 }, { demo: 'camille', tpl: 'coinL', fp: 0 }]);
+const r = await envoyer({ produit: 'planche', tpl: 'monde', format: 'a3', composition: P }); assert.equal(r.status, 200); assert.equal(SESSION['line_items[0][price_data][unit_amount]'], '3990'); assert.deepEqual([...lignes].at(-1)[1].planches, ['monde+histoire@a3']);
+const demo = await rendre([{ demo: 'camille', tpl: ['monde', 'histoire'], fmt: 'a4', fp: 0 }, { demo: 'helene', tpl: ['monde', 'histoire'], fmt: 'a4', fp: 3 }, { demo: 'camille', tpl: ['monde', 'histoire'], fmt: 'a3', fp: 3 }, { demo: 'camille', tpl: 'coinL', fp: 0 }]);
 demo.forEach((b, i) => fs.writeFileSync(`/tmp/lba/demo-${i}.pdf`, b));
 console.log('tout passe ·', appels.length, 'appels simulés');
