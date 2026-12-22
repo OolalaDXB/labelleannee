@@ -136,9 +136,12 @@ function entreDeuxVilles(A, B) {
 // Texte saisi par la famille, avec les espaces insécables de la typographie française (pas de « ! » seul en début de ligne).
 const fin = x => esc(x).replace(/ ([!?;:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 const paysDe = P => String(P.pays || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
+// Timbre d'une carte du courrier : le portrait de son auteur s'il est dans la tribu, sinon l'anneau des douze mois.
+const timbre = (P, i) => { const de = String((P.messages[i] || {}).de || '').trim().toLowerCase(), k = P.tribu.findIndex(t => de && String(t.nom || '').trim().toLowerCase() === de); return k >= 0 && PHOTOS['t' + k] ? `<img src="${PHOTOS['t' + k]}" alt="">` : logoLBA(P.mois, 8); };
 // Renvoie la composition complétée : un champ laissé vide prend la valeur déduite des champs précédents.
 function complet(P0) {
   const P = JSON.parse(JSON.stringify(P0)), Y = DATA[P.annee], moi = +P.moi, e = P.genre === 'f';
+  P.tribu.forEach(t => { t.icone = 'photo'; }); // plus de pictogramme imposé : chaque case attend un portrait
   const autres = P.tribu.filter((t, i) => i !== moi && t.nom), g = P.lieuA && P.lieuB ? entreDeuxVilles(P.lieuA, P.lieuB) : null;
   if (!P.accueil) { const A = autres.filter(t => +t.annee && +t.annee < Y.year).map(t => [t.nom, Y.year - t.annee]); if (A.length) P.accueil = `L'année de ton arrivée, ${A.map(([n, a], i) => i ? `${n} ses ${a} ans` : `${n} fêtait ses ${a} ans`).join(A.length > 2 ? ', ' : ' et ')}.`; }
   if (!P.trajet && P.lieuA && P.lieuB) P.trajet = g ? g.trajet : `${P.lieuA} → ${P.lieuB}`;
@@ -154,13 +157,13 @@ function complet(P0) {
 // ---------- exemples fictifs du site public ----------
 const PRESETS = {
   camille: { prenom: 'Camille', annee: 2017, mois: 4, jour: '', heure: '', lieu: '', genre: 'f',
-    tribu: [{ nom: 'Papa', detail: '', annee: '', icone: 'photo' }, { nom: 'Maman', detail: '', annee: '', icone: 'photo' }, { nom: 'Jeanne', detail: '2014 · piano', annee: 2014, icone: 'i-piano' }, { nom: 'Toi', detail: '2017 · batterie', annee: '', icone: 'i-drums' }],
+    tribu: [{ nom: 'Papa', detail: '', annee: '', icone: 'photo' }, { nom: 'Maman', detail: '', annee: '', icone: 'photo' }, { nom: 'Jeanne', detail: '2014 · piano', annee: 2014, icone: 'photo' }, { nom: 'Toi', detail: '2017 · batterie', annee: '', icone: 'photo' }],
     moi: 3, accueil: '', jalons: `2019 | Le déménagement à Lisbonne\n2023 | Ta première batterie`,
     lieuA: 'Nantes', lieuB: 'Lisbonne', trajet: '', anneeDepart: '2019', passagers: '', carteInfo: '', carteNote: '',
     caps: ['', '', ''], souvenir: '', anecdote: '', clin: '', ref76: '',
     messages: [{ de: '', t: '' }, { de: '', t: '' }, { de: '', t: '' }] },
   helene: { prenom: 'Hélène', annee: 1976, mois: 6, jour: '', heure: '', lieu: '', genre: 'f',
-    tribu: [{ nom: 'Hélène', detail: '1976', annee: '', icone: 'photo' }, { nom: 'Marc', detail: 'ton mari', annee: '', icone: 'photo' }, { nom: 'Jeanne', detail: 'née en 2008 · au piano', annee: 2008, icone: 'i-piano' }, { nom: 'Paul', detail: 'né en 2011 · à la batterie', annee: 2011, icone: 'i-drums' }],
+    tribu: [{ nom: 'Hélène', detail: '1976', annee: '', icone: 'photo' }, { nom: 'Marc', detail: 'ton mari', annee: '', icone: 'photo' }, { nom: 'Jeanne', detail: 'née en 2008 · au piano', annee: 2008, icone: 'photo' }, { nom: 'Paul', detail: 'né en 2011 · à la batterie', annee: 2011, icone: 'photo' }],
     moi: 0, accueil: '', jalons: `2008 | Naissance de Jeanne\n2011 | Naissance de Paul\n2015 | Le départ pour Montréal`,
     lieuA: 'Lyon', lieuB: 'Montréal', trajet: '', anneeDepart: '2015', passagers: '', carteInfo: '', carteNote: `En 1976, Montréal accueille les Jeux olympiques.`,
     caps: ['Moi, été 76', 'Chez nous', 'Nous quatre, ' + THIS], souvenir: '', anecdote: '', clin: '', ref76: '',
@@ -240,7 +243,7 @@ function family(P) {
     ${P.trajet ? `<div class="pass" style="margin:3mm 4mm 0 8mm;position:relative"><div class="m"><small>Carte d'embarquement · le grand départ</small><div class="rt">${esc(P.trajet.split('→')[0] || '')} <svg viewBox="0 0 100 40"><g transform="translate(0 -2)"><use href="#i-plane"/></g></svg> ${esc(P.trajet.split('→')[1] || '')}</div><div class="g"><div><small>Année</small><b>${esc(P.anneeDepart)}</b></div><div><small>Passagers</small><b>${esc(P.passagers)}</b></div><div><small>Siège</small><b>${F.age} ${esc(F.ini)}</b></div></div></div><div class="s"><small>Vol</small><b style="font:800 12pt var(--disp)">${esc(F.ini)}T ${Y.year}</b><div class="bc"></div></div></div>` : ''}`
     : `<div class="slot" style="height:70mm">Deux lieux qui comptent dans ta vie :<br>indique-les pour dessiner la carte</div>`;
   const cmp = [[F.full ? `${+P.jour === 1 ? '1er' : +P.jour} ${MOIS[F.m]}` : F.m !== '' ? MOIS[F.m] : 'ton arrivée', F.full ? `un ${JOURS[F.full.getDay()]}` : F.m !== '' ? 'ton arrivée' : '', `${F.age} ans`, F.days ? `soit ${fr(F.days)} jours au ${NOW.toLocaleDateString('fr-FR')}` : `et ${F.age} tours de Soleil`], ...Y.compare];
-  const pc = (i, ic) => { const g = P.messages[i] || {}; return `<div class="pcx" style="transform:rotate(${[-1.5, 1, -.8][i]}deg)"><div class="tx${g.t ? '' : ' ph0'}">${g.t ? fin(g.t) : `Le message de ${esc(g.de) || 'ton proche'} s'écrit ici…`}${g.de ? `\n<span style="display:block;text-align:right;padding-right:3mm">${esc(g.de)}</span>` : ''}</div><div class="st">${u(ic)}</div></div>`; };
+  const pc = (i, ic) => { const g = P.messages[i] || {}; return `<div class="pcx" style="transform:rotate(${[-1.5, 1, -.8][i]}deg)"><div class="tx${g.t ? '' : ' ph0'}">${g.t ? fin(g.t) : `Le message de ${esc(g.de) || 'ton proche'} s'écrit ici…`}${g.de ? `\n<span style="display:block;text-align:right;padding-right:3mm">${esc(g.de)}</span>` : ''}</div><div class="st">${timbre(P, i)}</div></div>`; };
   return `<section class="sheet ${Y.cls}" data-w="300" data-h="400" style="grid-template-rows:46mm 108mm 44mm 104mm 42mm 7mm;--pf:${Y.photoFilter}">
   <div class="head mod">${Y.arcs2}<div class="yr" style="font-size:118pt">${F.age}</div><div class="who"><small>La petite histoire de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${Y.year} → ${THIS} : ${F.age} tours de Soleil</em></div></div>
   <div class="mod" style="grid-column:1/5"><span class="fig">Fig. 1 · Fiche d'arrivée</span><div class="idc"><div class="top"><span>Bienvenue sur Terre</span><span>N° ${esc(F.num)}</span></div><dl><dt>Prénom</dt>${q(P.prenom)}<dt>Né${F.e} ${F.full ? 'le' : 'en'}</dt><dd>${F.date}</dd>${F.full ? `<dt>Un</dt><dd>${JOURS[F.full.getDay()]}</dd>` : `<dt>Le jour</dt><dd class="q">à compléter</dd>`}<dt>À l'heure</dt>${q(P.heure)}<dt>Dans la ville de</dt>${q(P.lieu)}</dl></div>
@@ -256,7 +259,7 @@ function family(P) {
   <div class="mod" style="grid-column:6/9"><span class="fig">Fig. 5 · La tribu</span><div class="tribe" style="margin-top:2mm">${mem(0)}${mem(1)}</div><svg viewBox="0 0 100 14" style="width:100%;height:7mm"><path d="M30 0 V7 H70 V0 M50 7 V14 M26 14 H74" fill="none" stroke="var(--ink)" stroke-width=".8"/></svg><div class="tribe">${mem(2)}${mem(3)}</div></div>
   <div class="mod" style="grid-column:9/13"><span class="fig">Fig. 6 · Depuis que tu es là</span><div class="cmp"><div class="h">${Y.year}</div><div></div><div class="h" style="text-align:left">${THIS}</div>${cmp.map(c => `<div><b>${c[0]}</b>${c[1]}</div><div class="ar">→</div><div><b>${c[2]}</b>${c[3]}</div>`).join('')}</div>
     <div style="margin-top:3.5mm"><div class="sm"><b>Habitants sur Terre :</b> ${Y.popTxt} milliards à ta naissance, 8,2 aujourd'hui. Un point = 100 millions ; en couleur vive, ceux arrivés après toi.</div><div class="dots" style="margin-top:1.5mm">${'<i></i>'.repeat(Y.pop)}${'<i class="n"></i>'.repeat(82 - Y.pop)}</div></div>${paysDe(P).length ? `<div class="sm" style="margin-top:2.5mm"><b>Déjà ${paysDe(P).length} pays visités :</b> ${paysDe(P).map(esc).join(', ')}.</div>` : ''}</div>
-  <div class="mod" style="grid-column:1/-1"><span class="fig">Fig. 7 · Le courrier des proches</span><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;align-items:start">${pc(0, 'i-sun')}${pc(1, 'i-piano')}${pc(2, 'i-drums')}</div></div>
+  <div class="mod" style="grid-column:1/-1"><span class="fig">Fig. 7 · Le courrier des proches</span><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;align-items:start">${pc(0)}${pc(1)}${pc(2)}</div></div>
   ${foot(P, 'Contenu familial fourni par la famille · rien n\'est inventé', 'La petite histoire')}</section>`;
 }
 function wrapSvg(t, n) { const w = String(t || '').split(' '), out = []; let l = ''; for (const x of w) { if ((l + ' ' + x).trim().length > n) { out.push(l); l = x; } else l = (l + ' ' + x).trim(); } if (l) out.push(l); return out.slice(0, 2); }
@@ -337,7 +340,7 @@ function histoireA4(P) {
     P.lieuA && P.lieuB ? `<span class="fig">Tes deux ports d'attache</span><div class="obj">${u('i-light')}<div><b>${esc(P.lieuA)} ↔ ${esc(P.lieuB)}</b><span>${esc(P.carteNote)}${P.carteInfo ? ' (' + esc(P.carteInfo).toLowerCase() + ')' : ''}</span></div></div>${P.trajet ? `<div class="sm vol">${u('i-plane')}<b>${esc(P.trajet)}</b>${P.anneeDepart ? ' · ' + esc(P.anneeDepart) : ''}${P.passagers ? ' · ' + esc(P.passagers) : ''}</div>` : ''}` : '',
     `<span class="fig">Depuis que tu es là</span><div class="cmp"><div class="h">${Y.year}</div><div></div><div class="h" style="text-align:left">${THIS}</div>${[[F.m !== '' ? MOIS[F.m] : 'ton arrivée', '', `${F.age} ans`, F.days ? `soit ${fr(F.days)} jours` : `et ${F.age} tours de Soleil`], ...Y.compare].map(c => `<div><b>${c[0]}</b>${c[1]}</div><div class="ar">→</div><div><b>${c[2]}</b>${c[3]}</div>`).join('')}</div><div class="sm" style="margin-top:2mm"><b>Habitants sur Terre :</b> ${Y.popTxt} milliards à ta naissance, 8,2 aujourd'hui.</div>`,
     `<span class="fig">Le souvenir de la famille</span><div class="souv"><span class="hand"${P.souvenir ? '' : ' style="opacity:.55"'}>${P.souvenir ? fin(P.souvenir) : 'Un souvenir de famille, en une phrase, s\'écrit ici.'}</span></div>${P.anecdote ? `<div class="sm" style="margin-top:1.5mm">${fin(P.anecdote)}</div>` : ''}`,
-    `<span class="fig">Le courrier des proches</span>${P.messages.map((g, i) => `<div class="msg"><div><span class="hand"${g.t ? '' : ' style="opacity:.5"'}>${g.t ? fin(g.t) : `Le message de ${esc(g.de) || 'ton proche'} s'écrit ici…`}</span>${g.de ? `<b>${esc(g.de)}</b>` : ''}</div><div class="st">${u(['i-sun', 'i-piano', 'i-drums'][i] || 'i-sun')}</div></div>`).join('')}`,
+    `<span class="fig">Le courrier des proches</span>${P.messages.map((g, i) => `<div class="msg"><div><span class="hand"${g.t ? '' : ' style="opacity:.5"'}>${g.t ? fin(g.t) : `Le message de ${esc(g.de) || 'ton proche'} s'écrit ici…`}</span>${g.de ? `<b>${esc(g.de)}</b>` : ''}</div><div class="st">${timbre(P, i)}</div></div>`).join('')}`,
   ])}
   ${foot(P, 'Contenu familial fourni par la famille · rien n\'est inventé', 'Verso · la petite histoire')}</section>`;
 }
@@ -378,7 +381,6 @@ const SITE = !window.claude && /^https?:$/.test(location.protocol); // site publ
 let OFFRE = null;
 let BR = null, CONTRIB = [], BROUILLONS = false; // brouillon enregistré { jeton, invite }, messages reçus, service disponible
 const $ = s => document.querySelector(s);
-const ICONS = [['photo', 'Photo'], ['i-piano', 'Piano'], ['i-drums', 'Batterie'], ['i-sail', 'Voilier'], ['i-ball', 'Ballon'], ['i-face', 'Visage'], ['i-baby', 'Bébé'], ['i-cake', 'Gâteau']];
 
 const ETAPES = ['Pour qui ?', 'La tribu', 'Les photos', 'Sa vie', 'Lieux et voyages', 'Les mots', 'Les thèmes'];
 const THEMES = [['quotidien', 'La vie de tous les jours'], ['cinema', 'Le cinéma'], ['musique', 'La musique'], ['sport', 'Le sport et les exploits'], ['inventions', 'Les sciences et les inventions']];
@@ -410,14 +412,14 @@ function form() {
     <div><label for="f-lieu">Ville de naissance</label><input id="f-lieu" data-k="lieu" value="${v('lieu')}"></div></div>
     <p class="hint">Années ouvertes : ${Object.keys(DATA).join(', ')}. Avec le jour exact, la planche indique le jour de la semaine et le nombre de jours vécus.</p>`,
 
-    `<p class="hint">Quatre personnes au plus : les parents en haut, les enfants en bas par exemple. Écris les noms comme ${esc(P.prenom) || 'il'} les dit : Papa, Maman, Mamie…</p>
-    ${P.tribu.map((t, i) => `<div class="row r4"><div><label for="t-n${i}">${i < 2 ? 'Haut' : 'Bas'} ${i % 2 + 1}</label><input id="t-n${i}" data-t="${i}" data-k="nom" value="${esc(t.nom)}" placeholder="Prénom"></div><div><label for="t-d${i}">Détail</label><input id="t-d${i}" data-t="${i}" data-k="detail" value="${esc(t.detail)}" placeholder="au piano"></div><div><label for="t-a${i}">Né en</label><input id="t-a${i}" data-t="${i}" data-k="annee" inputmode="numeric" value="${esc(t.annee)}"></div><div><label for="t-i${i}">Image</label><select id="t-i${i}" data-t="${i}" data-k="icone">${ICONS.map(o => opt(o[0], o[1], t.icone)).join('')}</select></div></div>
-    <label for="p-t${i}">Portrait${t.nom ? ' de ' + esc(t.nom) : ''} (si Image = Photo)</label><input id="p-t${i}" type="file" accept="image/*" data-p="t${i}">`).join('')}
+    `<p class="hint">Quatre personnes au plus : les parents en haut, les enfants en bas par exemple. Écris les noms comme ${esc(P.prenom) || 'il'} les dit : Papa, Maman, Mamie… Ajoute un portrait pour chacun : il sert aussi de timbre sur sa carte postale.</p>
+    ${P.tribu.map((t, i) => `<div class="row r3"><div><label for="t-n${i}">${i < 2 ? 'Haut' : 'Bas'} ${i % 2 + 1}</label><input id="t-n${i}" data-t="${i}" data-k="nom" value="${esc(t.nom)}" placeholder="Prénom"></div><div><label for="t-d${i}">Détail</label><input id="t-d${i}" data-t="${i}" data-k="detail" value="${esc(t.detail)}" placeholder="au piano"></div><div><label for="t-a${i}">Né en</label><input id="t-a${i}" data-t="${i}" data-k="annee" inputmode="numeric" value="${esc(t.annee)}"></div></div>
+    <label for="p-t${i}">Portrait${t.nom ? ' de ' + esc(t.nom) : ''}</label><input id="p-t${i}" type="file" accept="image/*" data-p="t${i}"><span class="pq" id="pq-t${i}" aria-live="polite"></span>`).join('')}
     <label for="f-moi">Qui reçoit la planche, dans cette tribu ?</label><select id="f-moi" data-k="moi">${P.tribu.map((t, i) => opt(i, esc(t.nom) || 'case ' + (i + 1), P.moi)).join('')}</select>
     <label for="f-accueil">Comité d'accueil (une phrase)</label><textarea id="f-accueil" data-k="accueil">${v('accueil')}</textarea>`,
 
-    `<p class="hint">Trois photos : bébé, avec un proche, aujourd'hui. Pendant la composition, elles restent dans ton navigateur. À la commande, elles servent à fabriquer ta planche, puis elles sont supprimées.</p>
-    ${[['Bébé', 'la toute première'], ['Avec un proche', 'ou dans un lieu qui compte'], [`Aujourd'hui`, 'la plus récente']].map((x, i) => `<div class="row r2"><div><label for="p-${i}">${x[0]}</label><input id="p-${i}" type="file" accept="image/*" data-p="${i}"></div><div><label for="c-${i}">Légende</label><input id="c-${i}" data-c="${i}" value="${esc(P.caps[i])}"></div></div>`).join('')}
+    `<p class="hint">Trois photos : bébé, avec un proche, aujourd'hui, d'au moins 1 000 pixels de côté pour une impression nette. Pendant la composition, elles restent dans ton navigateur. À la commande, elles servent à fabriquer ta planche, puis elles sont supprimées.</p>
+    ${[['Bébé', 'la toute première'], ['Avec un proche', 'ou dans un lieu qui compte'], [`Aujourd'hui`, 'la plus récente']].map((x, i) => `<div class="row r2"><div><label for="p-${i}">${x[0]}</label><input id="p-${i}" type="file" accept="image/*" data-p="${i}"><span class="pq" id="pq-${i}" aria-live="polite"></span></div><div><label for="c-${i}">Légende</label><input id="c-${i}" data-c="${i}" value="${esc(P.caps[i])}"></div></div>`).join('')}
     <p class="hint">Les légendes laissées vides se remplissent toutes seules (en gris).</p>`,
 
     `<label for="f-jalons">Les grandes étapes, une par ligne : année | texte</label><textarea id="f-jalons" data-k="jalons" style="min-height:130px" placeholder="2020 | Ta première rentrée des classes">${v('jalons')}</textarea>
@@ -483,7 +485,7 @@ let timer; const later2 = () => { clearTimeout(timer); timer = setTimeout(draw, 
 
 document.addEventListener('input', e => {
   const t = e.target, P = S.P;
-  if (t.dataset.p !== undefined) { const f = t.files && t.files[0]; if (f) lirePhoto(f, d => { PHOTOS[t.dataset.p] = d; draw(); }); return; }
+  if (t.dataset.p !== undefined) { const f = t.files && t.files[0]; if (f) lirePhoto(f, t.dataset.p, d => { PHOTOS[t.dataset.p] = d; draw(); }); return; }
   if (t.dataset.t !== undefined) P.tribu[+t.dataset.t][t.dataset.k] = t.value;
   else if (t.dataset.m !== undefined) P.messages[+t.dataset.m][t.dataset.k] = t.value;
   else if (t.dataset.c !== undefined) P.caps[+t.dataset.c] = t.value;
@@ -521,14 +523,20 @@ document.addEventListener('click', async e => {
 });
 addEventListener('resize', fitZoom);
 
-function lirePhoto(f, cb) {
-  const u = URL.createObjectURL(f), im = new Image();
+// Qualité minimale : le plus grand côté doit compter assez de pixels pour être net à l'impression (photos de l'album : 1000 ; portraits : 500).
+const QUALITE = k => (String(k).startsWith('t') ? 500 : 1000);
+function lirePhoto(f, cle, cb) {
+  const u = URL.createObjectURL(f), im = new Image(), dire2 = (txt, ok) => { const el = document.getElementById('pq-' + cle); if (el) { el.textContent = txt; el.dataset.ok = ok ? '1' : '0'; } };
   im.onload = () => {
-    const k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
-    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); cb(c.toDataURL('image/jpeg', .86));
+    const w = im.naturalWidth, h = im.naturalHeight, grand = Math.max(w, h), min = QUALITE(cle);
+    URL.revokeObjectURL(u);
+    if (grand < min) { const champ = document.querySelector(`[data-p="${cle}"]`); if (champ) champ.value = ''; return dire2(`Photo trop petite pour être imprimée nettement (${w} × ${h} pixels). Choisis-en une d'au moins ${min} pixels de côté, l'originale plutôt qu'une capture d'écran.`, false); }
+    const k = Math.min(1, 1400 / grand), c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', .86));
+    dire2(`Bonne qualité (${w} × ${h} pixels).`, true);
   };
-  im.onerror = () => { URL.revokeObjectURL(u); $('#status').textContent = 'Cette image ne peut pas être lue.'; };
+  im.onerror = () => { URL.revokeObjectURL(u); dire2('Cette image ne peut pas être lue. Essaie un fichier JPEG ou PNG.', false); };
   im.src = u;
 }
 
