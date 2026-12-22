@@ -290,6 +290,7 @@ body.rendu{background:#fff;margin:0}
 body.rendu .side,body.rendu .top,body.rendu .steps,body.rendu .status,body.rendu .cmd{display:none!important}
 body.rendu .app,body.rendu .wrap{display:block}body.rendu .main,body.rendu .wrap{padding:0}
 body.rendu .sheet{zoom:1;margin:var(--fp,0);box-shadow:0 0 0 var(--fp,0) var(--paper);overflow:clip;overflow-clip-margin:var(--fp,0);break-after:auto}
+body.rendu .sheet+.sheet{break-before:page}
 
 .side input::placeholder,.side textarea::placeholder{color:#a89a86;font-style:italic}
 
@@ -664,7 +665,7 @@ function fitCoin(root) {
 }
 
 // ===================== interface =====================
-const TPL = { monde: ['Le monde', P => world(P)], histoire: ['La petite histoire', P => family(P)], coinL: ['Petit coin · paysage', P => coin(P, true)], coinP: ['Petit coin · portrait', P => coin(P, false)] };
+const TPL = { monde: ['Recto · Le monde', P => world(P)], histoire: ['Verso · La petite histoire', P => family(P)], coinL: ['Petit coin · paysage', P => coin(P, true)], coinP: ['Petit coin · portrait', P => coin(P, false)] };
 let S = { tpl: 'coinL', P: JSON.parse(JSON.stringify(PRESETS.camille)) };
 const PHOTOS = {};
 let FP = 0; // fond perdu en mm (rendu d'impression uniquement)
@@ -714,6 +715,7 @@ function form() {
     ${CONTRIB.length ? CONTRIB.map(c => `<div class="ctb"><b>${esc(c.de)}</b><p>${esc(c.message)}</p><div class="btns">${[0, 1, 2].map(i => `<button class="btn" data-pose="${c.id}:${i}">Carte ${i + 1}</button>`).join('')}<button class="btn" data-ote="${c.id}">Supprimer</button></div></div>`).join('') : '<span>Aucun message reçu pour l\'instant.</span>'}</div>` : SITE && BROUILLONS ? `<p class="hint">Enregistre ton brouillon pour obtenir un lien d'invitation : les proches écriront leur mot eux-mêmes.</p>` : ''}
     ${P.messages.map((g, i) => `<div class="row" style="grid-template-columns:1fr 2fr"><div><label for="m-d${i}">De</label><input id="m-d${i}" data-m="${i}" data-k="de" value="${esc(g.de)}"></div><div><label for="m-t${i}">Message</label><textarea id="m-t${i}" data-m="${i}" data-k="t">${esc(g.t)}</textarea></div></div>`).join('')}
   </details>`;
+  aides();
 }
 function tabs() {
   $('#tabs').innerHTML = Object.entries(TPL).map(([k, t]) => `<button class="btn" data-tpl="${k}" aria-pressed="${S.tpl === k}">${t[0]}</button>`).join('');
@@ -725,6 +727,7 @@ function fitZoom() {
   document.documentElement.style.setProperty('--z', Math.min(1, avail / w).toFixed(4));
 }
 function aides() { // valeurs déduites affichées en gris dans les champs vides
+  if (!document.getElementById('f-accueil')) return;
   const A = complet(S.P), mettre = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v || ''; };
   for (const k of ['accueil', 'trajet', 'passagers', 'carteInfo', 'carteNote']) mettre('f-' + k, A[k]);
   A.caps.forEach((c, i) => mettre('c-' + i, c)); A.messages.forEach((m, i) => mettre('m-d' + i, m.de));
@@ -822,7 +825,7 @@ function offres() {
   if (!OFFRE) return;
   const coinT = S.tpl.startsWith('coin'), p = OFFRE.prix, cur = $('#produit').value;
   const L = coinT ? [['coin', `Le petit coin imprimé, ${euro(p.coin)}`], ['fichier', `Le fichier à imprimer soi-même, ${euro(p.fichier)}`]]
-    : [['planche', `Cette planche imprimée, ${euro(p.planche)}`], ['diptyque', `Le diptyque imprimé (Le monde + La petite histoire), ${euro(p.diptyque)}`], ['fichier', `Le fichier de cette planche, ${euro(p.fichier)}`]];
+    : [['planche', `La planche recto verso imprimée, ${euro(p.planche)}`], ['fichier', `Le fichier recto verso à imprimer soi-même, ${euro(p.fichier)}`]];
   $('#produit').innerHTML = L.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('');
   const imp = $('#produit').value !== 'fichier';
   $('#cmdinfo').textContent = OFFRE.ouvert ? (imp ? `Livraison ${euro(OFFRE.port)} en plus, adresse demandée à l'étape suivante.` : 'Fichier PDF disponible juste après le paiement.') : 'Les commandes ouvrent bientôt. Ta planche reste enregistrée dans ce navigateur.';
@@ -844,15 +847,17 @@ document.addEventListener('change', e => { if (e.target.id === 'produit' || e.ta
 window.rendu = async ({ P, demo, photos, tpl, fp, donnees }) => {
   P = demo ? PRESETS[demo] : P;
   if (P && donnees) DATA[P.annee] = donnees; // fiche lue dans la base par le serveur
-  if (!P || !DATA[P.annee] || !TPL[tpl]) throw new Error('composition inconnue');
+  const pages = [].concat(tpl); tpl = pages[0];
+  if (!P || !DATA[P.annee] || !pages.every(t => TPL[t])) throw new Error('composition inconnue');
   S = { tpl, P: Object.assign(JSON.parse(JSON.stringify(PRESETS.vide)), JSON.parse(JSON.stringify(P))) };
   for (const k in PHOTOS) delete PHOTOS[k]; Object.assign(PHOTOS, photos || {});
   FP = +fp || 0; document.documentElement.style.setProperty('--fp', FP + 'mm'); document.body.classList.add('rendu');
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   draw();
+  if (pages.length > 1) { $('#out').innerHTML = pages.map(t => TPL[t][1](S.P)).join(''); fitCoin($('#out')); }
   await Promise.all([...document.images].map(i => i.decode ? i.decode().catch(() => {}) : 0));
   const sh = $('#out .sheet');
-  return { w: +sh.dataset.w + 2 * FP, h: +sh.dataset.h + 2 * FP };
+  return { w: +sh.dataset.w + 2 * FP, h: +sh.dataset.h + 2 * FP, pages: pages.length };
 };
 
 // état conservé si la page est republiée pendant la saisie (sans les photos)

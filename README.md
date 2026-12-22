@@ -61,7 +61,7 @@ Projet `ffmvwzkvkzgdgejdtfyu`, partagé avec d'autres tables (`bd_*`) : tout ce 
 | `api/_lib.js` | Prix, Supabase, Stripe, Gelato, rendu PDF, fabrication |
 | `test/local.js` | Essai de bout en bout, services externes simulés, rendu PDF réel : `npm test` |
 
-Le PDF est rendu par la page de l'atelier elle-même (`window.rendu`), dans un Chromium sans accès réseau : même moteur à l'écran et à l'impression, aucune IA à la commande. Fichiers d'impression : format fini + 3 mm de fond perdu par côté (306 × 406 mm), sans traits de coupe.
+Le PDF est rendu par la page de l'atelier elle-même (`window.rendu`), dans un Chromium sans accès réseau : même moteur à l'écran et à l'impression, aucune IA à la commande. Fichiers d'impression : format fini + 3 mm de fond perdu par côté (306 × 406 mm), sans traits de coupe. Le monde et La petite histoire sont le recto et le verso d'une même planche : un seul PDF de deux pages (`GELATO_UID_RECTO_VERSO` pour le produit imprimé des deux côtés ; format final et support à arrêter avec l'imprimeur).
 
 Variables d'environnement à poser dans Vercel (les commandes restent fermées tant que les trois premières manquent) :
 

@@ -12,8 +12,7 @@ export const TPLS = ['monde', 'histoire', 'coinL', 'coinP'];
 export const FP = 3;                           // fond perdu des fichiers envoyés à l'imprimeur, en mm
 export const PRODUITS = {
   fichier:  { nom: 'La Belle Année, le fichier à imprimer', prix: 1290, imprime: false },
-  planche:  { nom: 'La Belle Année, la planche 30 × 40 cm', prix: 2990, imprime: true },
-  diptyque: { nom: 'La Belle Année, le diptyque 30 × 40 cm', prix: 4490, imprime: true },
+  planche:  { nom: 'La Belle Année, la planche recto verso', prix: 2990, imprime: true },
   coin:     { nom: 'La Belle Année, le petit coin', prix: 2990, imprime: true },
 };
 export const PORT = Number(E.PORT_CENTIMES ?? 490);
@@ -26,10 +25,10 @@ export const origine = req => E.SITE_URL || new URL(req.url).origin;
 // Quelles planches fabrique-t-on pour ce produit, vu depuis cet onglet de l'atelier ?
 export function planches(produit, tpl) {
   const coin = tpl === 'coinL' || tpl === 'coinP';
-  if (produit === 'diptyque' && !coin) return ['monde', 'histoire'];
+  // Le monde et La petite histoire sont le recto et le verso d'une même planche : un seul PDF de deux pages (« monde+histoire »).
   if (produit === 'coin' && coin) return [tpl];
-  if (produit === 'planche' && !coin) return [tpl];
-  if (produit === 'fichier') return [tpl];
+  if (produit === 'planche' && !coin) return ['monde+histoire'];
+  if (produit === 'fichier') return [coin ? tpl : 'monde+histoire'];
   return null;
 }
 
@@ -99,7 +98,7 @@ export async function rendre(travaux) {
     const pdfs = [];
     for (const t of travaux) {
       const d = await page.evaluate(x => window.rendu(x), t);
-      pdfs.push(Buffer.from(await page.pdf({ width: `${d.w}mm`, height: `${d.h}mm`, printBackground: true, pageRanges: '1' })));
+      pdfs.push(Buffer.from(await page.pdf({ width: `${d.w}mm`, height: `${d.h}mm`, printBackground: true, pageRanges: d.pages > 1 ? `1-${d.pages}` : '1' })));
     }
     return pdfs;
   } finally { await nav.close(); }
@@ -111,7 +110,8 @@ async function imprimeur(c, fichiers) {
   const items = [];
   for (let i = 0; i < fichiers.length; i++) {
     const tpl = c.planches[i], paysage = tpl === 'coinL', coin = tpl.startsWith('coin');
-    const uid = (coin && (paysage ? E.GELATO_UID_COIN_PAYSAGE : E.GELATO_UID_COIN_PORTRAIT)) || (paysage ? E.GELATO_UID_PAYSAGE : E.GELATO_UID_PORTRAIT);
+    // recto verso : produit imprimé des deux côtés, fichier de deux pages
+    const uid = tpl.includes('+') ? E.GELATO_UID_RECTO_VERSO : (coin && (paysage ? E.GELATO_UID_COIN_PAYSAGE : E.GELATO_UID_COIN_PORTRAIT)) || (paysage ? E.GELATO_UID_PAYSAGE : E.GELATO_UID_PORTRAIT);
     if (!uid) return null;
     items.push({ itemReferenceId: `${c.id}-${i + 1}`, productUid: uid, quantity: 1, files: [{ type: 'default', url: await depot.signer(fichiers[i], 7 * 86400) }] });
   }
@@ -138,9 +138,9 @@ export async function traiter(id) {
     for (const k of c.photos) photos[k] = 'data:image/jpeg;base64,' + (await depot.prendre(cheminPhoto(id, k))).toString('base64');
     const imprime = PRODUITS[c.produit].imprime, donnees = await fiche(c.composition.annee);
     if (!donnees) throw new Error(`année ${c.composition.annee} non publiée`);
-    const pdfs = await rendre(c.planches.map(tpl => ({ P: c.composition, photos, tpl, fp: imprime ? FP : 0, donnees })));
+    const pdfs = await rendre(c.planches.map(tpl => ({ P: c.composition, photos, tpl: tpl.split('+'), fp: imprime ? FP : 0, donnees })));
     const fichiers = [];
-    for (let i = 0; i < pdfs.length; i++) { const ch = `pdf/${id}/${i + 1}-${c.planches[i]}.pdf`; await depot.mettre(ch, pdfs[i], 'application/pdf'); fichiers.push(ch); }
+    for (let i = 0; i < pdfs.length; i++) { const ch = `pdf/${id}/${i + 1}-${c.planches[i].replace('+', '-')}.pdf`; await depot.mettre(ch, pdfs[i], 'application/pdf'); fichiers.push(ch); }
     const etat = { fichiers, statut: 'prete', traitee_le: new Date().toISOString() };
     if (imprime) {
       etat.statut = 'a_imprimer';

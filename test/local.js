@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-Object.assign(process.env, { SUPABASE_URL: 'https://sb.test', SUPABASE_SECRET_KEY: 'sk', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x', GELATO_API_KEY: 'g', GELATO_UID_PORTRAIT: 'uid-portrait', GELATO_UID_PAYSAGE: 'uid-paysage', SITE_URL: 'https://site.test' });
+Object.assign(process.env, { SUPABASE_URL: 'https://sb.test', SUPABASE_SECRET_KEY: 'sk', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x', GELATO_API_KEY: 'g', GELATO_UID_PORTRAIT: 'uid-portrait', GELATO_UID_PAYSAGE: 'uid-paysage', GELATO_UID_RECTO_VERSO: 'uid-recto-verso', SITE_URL: 'https://site.test' });
 process.env.CHROME_PATH ||= '/usr/bin/google-chrome';
 
 // fiches d'année telles que la base les sert, avec une marque pour prouver que le PDF vient bien de la base
@@ -40,7 +40,7 @@ const etat = await import('../api/etat.js');
 const { rendre } = await import('../api/_lib.js');
 
 // 1. offre
-const offre = await (await GET()).json(); assert.equal(offre.ouvert, true); assert.equal(offre.prix.diptyque, 4490);
+const offre = await (await GET()).json(); assert.equal(offre.ouvert, true); assert.equal(offre.prix.planche, 2990); assert.equal(offre.prix.diptyque, undefined);
 
 // 2. composition et photo d'essai, fabriquées dans le navigateur à partir de l'exemple fictif
 const jpeg = 'data:image/jpeg;base64,' + fs.readFileSync(new URL('./photo.jpg', import.meta.url)).toString('base64');
@@ -65,13 +65,13 @@ async function parcours(produit, tpl, photos) {
   return [id, c];
 }
 
-let [id, c] = await parcours('diptyque', 'monde', { 0: jpeg, t0: jpeg });
-assert.equal(c.statut, 'chez_imprimeur', c.erreur); assert.equal(c.fichiers.length, 2); assert.ok(c.photos_supprimees_le);
+let [id, c] = await parcours('planche', 'histoire', { 0: jpeg, t0: jpeg });
+assert.equal(c.statut, 'chez_imprimeur', c.erreur); assert.equal(c.fichiers.length, 1); assert.deepEqual(c.planches, ['monde+histoire']); assert.ok(c.photos_supprimees_le);
 assert.equal([...fichiers.keys()].filter(k => k.startsWith('photos/')).length, 0, 'photos supprimées');
-assert.equal(GELATO.orderType, 'draft'); assert.equal(GELATO.items.length, 2); assert.equal(GELATO.shippingAddress.lastName, 'Martin');
+assert.equal(GELATO.orderType, 'draft'); assert.equal(GELATO.items.length, 1); assert.equal(GELATO.items[0].productUid, 'uid-recto-verso'); assert.equal(GELATO.shippingAddress.lastName, 'Martin');
 assert.equal(SESSION['shipping_options[0][shipping_rate_data][fixed_amount][amount]'], '490');
 const pdf = fichiers.get(c.fichiers[0]); assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
-fs.mkdirSync('/tmp/lba', { recursive: true }); fs.writeFileSync('/tmp/lba/commande-monde.pdf', pdf); fs.writeFileSync('/tmp/lba/commande-histoire.pdf', fichiers.get(c.fichiers[1]));
+fs.mkdirSync('/tmp/lba', { recursive: true }); fs.writeFileSync('/tmp/lba/commande-recto-verso.pdf', pdf);
 let e = await (await etat.GET(new Request(`https://site.test/api/etat?c=${id}&k=${c.jeton}`))).json(); assert.equal(e.statut, 'chez_imprimeur'); assert.equal(e.fichiers, 0);
 assert.equal((await etat.GET(new Request(`https://site.test/api/etat?c=${id}&k=faux`))).status, 404);
 

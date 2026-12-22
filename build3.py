@@ -13,11 +13,11 @@ html = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Belle Année : l'almanach de ton année de naissance</title>
-<meta name="description" content="La Belle Année : l'almanach illustré de ton année de naissance, à ton prénom, avec ta famille et tes photos. À encadrer ou à lire chaque jour.">
+<meta name="description" content="La Belle Année : l'almanach illustré de ton année de naissance, à ton prénom, avec ta famille et tes photos. Une planche recto verso à garder, et une édition à lire chaque jour.">
 <meta property="og:title" content="La Belle Année">
 <meta property="og:description" content="L'almanach illustré de ton année de naissance, avec toi dedans.">
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Page d'accueil de La Belle Année, un cadeau personnalisé : l'almanach illustré de l'année de naissance, à encadrer ou à accrocher. On saisit un prénom et une année pour voir la planche se composer, puis on découvre les trois planches, le fonctionnement, les formats et les prix. Affiche année de naissance, cadeau d'anniversaire 50 ans, poster personnalisé enfant.">
+<meta name="claude:search" content="Page d'accueil de La Belle Année, un cadeau personnalisé : l'almanach illustré de l'année de naissance, en planche recto verso ou à accrocher. On saisit un prénom et une année pour voir la planche se composer, puis on découvre les trois planches, le fonctionnement, les formats et les prix. Affiche année de naissance, cadeau d'anniversaire 50 ans, poster personnalisé enfant.">
 <style>{css}
 {(B/'app.css').read_text()}
 {(B/'landing.css').read_text()}</style>
@@ -62,11 +62,11 @@ html = f'''<!DOCTYPE html>
 </div></section>
 
 <section class="blk" id="planches"><div class="in">
-  <h2>Trois planches, un même almanach.</h2>
-  <p class="lead">Elles partagent la même année et le même dessin. Tu en choisis une, deux ou trois. Exemple fictif, composé pour Camille, née en 2017.</p>
+  <h2>Un recto, un verso, et une édition à accrocher.</h2>
+  <p class="lead">Le monde au recto, la petite histoire au verso : une seule planche que l'on retourne. L'édition petit coin, elle, se lit au mur. Exemple fictif, composé pour Camille, née en 2017.</p>
   <div class="gal">
-    <figure><div class="pv" id="pv-1"></div><figcaption><span class="tagx">30 × 40 cm</span><b>Le monde</b><span>L'année en douze mois, les prix, les films, les chansons, les exploits.</span></figcaption></figure>
-    <figure><div class="pv" id="pv-2"></div><figcaption><span class="tagx">30 × 40 cm</span><b>La petite histoire</b><span>La fiche d'arrivée, l'album, la frise de vie, la tribu, le courrier.</span></figcaption></figure>
+    <figure><div class="pv" id="pv-1"></div><figcaption><span class="tagx">Recto</span><b>Le monde</b><span>L'année en douze mois, les prix, les films, les chansons, les exploits.</span></figcaption></figure>
+    <figure><div class="pv" id="pv-2"></div><figcaption><span class="tagx">Verso</span><b>La petite histoire</b><span>La fiche d'arrivée, l'album, la frise de vie, la tribu, le courrier.</span></figcaption></figure>
     <figure><div class="pv" id="pv-3"></div><figcaption><span class="tagx">40 × 30 cm · à lire chaque jour</span><b>L'édition petit coin</b><span>Plus dense, avec un quiz, des conversions et un cherche-et-trouve. Pensée pour le mur où l'on a le temps de lire.</span></figcaption></figure>
   </div>
 </div></section>
@@ -78,7 +78,7 @@ html = f'''<!DOCTYPE html>
     <div><b>Un prénom, une année</b><span>La planche du monde s'affiche aussitôt, à ton nom.</span></div>
     <div><b>Ta petite histoire</b><span>Date, lieu, tribu, photos, jalons. Chaque réponse apparaît en direct.</span></div>
     <div><b>Les mots des proches</b><span>Chacun écrit son message. Ils sont imprimés tels quels.</span></div>
-    <div><b>Tu relis, on imprime</b><span>Tu valides le bon à tirer. La planche arrive prête à encadrer.</span></div>
+    <div><b>Tu relis, on imprime</b><span>Tu valides le bon à tirer. La planche est expédiée directement chez toi.</span></div>
   </div>
 </div></section>
 
@@ -86,9 +86,8 @@ html = f'''<!DOCTYPE html>
   <h2>Formats et prix.</h2>
   <p class="lead">Un même almanach, quatre façons de l'offrir. Prix de lancement indicatifs : les commandes ouvrent bientôt, et tu peux déjà composer ta planche.</p>
   <div class="prices">
-    <div class="pr"><h3>Le fichier</h3><div class="p">12,90 €</div><ul><li>Une planche au choix, à imprimer soi-même</li><li>Disponible tout de suite</li><li>Le cadeau de dernière minute</li></ul><a class="cta alt" href="{ATELIER}">Composer</a></div>
-    <div class="pr"><h3>La planche</h3><div class="p">29,90 €</div><ul><li>Une planche 30 × 40 cm</li><li>Papier mat épais</li><li>Entre dans un cadre standard</li></ul><a class="cta alt" href="{ATELIER}">Composer</a></div>
-    <div class="pr best"><h3>Le diptyque</h3><div class="p">44,90 €</div><ul><li>Le monde et la petite histoire</li><li>Deux planches 30 × 40 cm</li><li>Le cadeau complet</li></ul><a class="cta" href="{ATELIER}">Composer</a></div>
+    <div class="pr"><h3>Le fichier</h3><div class="p">12,90 €</div><ul><li>Le recto verso ou le petit coin, à imprimer soi-même</li><li>Disponible tout de suite</li><li>Le cadeau de dernière minute</li></ul><a class="cta alt" href="{ATELIER}">Composer</a></div>
+    <div class="pr best"><h3>La planche recto verso</h3><div class="p">29,90 €</div><ul><li>Le monde au recto</li><li>La petite histoire au verso</li><li>Le cadeau complet, à garder et à retourner</li></ul><a class="cta" href="{ATELIER}">Composer</a></div>
     <div class="pr"><h3>Le petit coin</h3><div class="p">29,90 €</div><ul><li>Planche dense 40 × 30 cm</li><li>Quiz, conversions, cherche-et-trouve</li><li>Pour le mur où l'on lit chaque jour</li></ul><a class="cta alt" href="{ATELIER}">Composer</a></div>
   </div>
 </div></section>
@@ -109,7 +108,7 @@ html = f'''<!DOCTYPE html>
   <details><summary>Je n'ai ni l'heure ni le lieu de naissance. Est-ce gênant ?</summary><p>Un prénom et une année suffisent pour la planche du monde. Chaque détail ajouté enrichit la planche : le mois pose la pastille « toi » sur la frise, le jour donne le jour de la semaine et le compteur de jours.</p></details>
   <details><summary>Puis-je commander plusieurs exemplaires ?</summary><p>Oui. Les grands-parents, les parrains et les marraines reçoivent le même almanach, et chaque frère ou sœur peut avoir le sien : les planches se répondent d'une année à l'autre.</p></details>
   <details><summary>Et pour un cadeau de dernière minute ?</summary><p>Le fichier à imprimer est disponible dès la fin de la composition.</p></details>
-  <details><summary>Où l'accrocher ?</summary><p>Le diptyque se prête au salon ou à la chambre, sous cadre. L'édition petit coin est faite pour les endroits où l'on revient chaque jour, avec assez de détails pour y apprendre quelque chose à chaque passage.</p></details>
+  <details><summary>Où l'accrocher ?</summary><p>La planche recto verso se garde à portée de main : on la retourne, on la relit, on la fait passer. L'édition petit coin est faite pour les endroits où l'on revient chaque jour, avec assez de détails pour y apprendre quelque chose à chaque passage.</p></details>
 </div></section>
 
 <section class="end tint2"><div class="in">
