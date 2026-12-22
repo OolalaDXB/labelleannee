@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Almanach natal : maquettes 1976 et 2017</title>
+<meta name="claude:search" content="Maquettes imprimables d'un cadeau personnalisé autour de l'année de naissance : quatre planches illustrées au format 30 x 40 cm, pour 1976 et 2017. Chaque année a une planche sur le monde de l'époque et une planche sur l'histoire familiale. Style almanach illustré, papier crème, tickets, timbres, frises et cartes. Affiche année de naissance, poster anniversaire, capsule temporelle.">
+<style>
+/*FONTS*/
+:root{--z:1}
+*{box-sizing:border-box}
+body{margin:0;background:#ECE7DD;color:#2b2622;font-family:Outfit,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bar{position:sticky;top:0;z-index:9;background:#FBF8F1;border-bottom:1px solid #d9d0bf;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar b{font-family:Fraunces,serif;font-size:18px;margin-right:8px}
+.bar button{font:500 13px Outfit,sans-serif;border:1px solid #cfc4ae;background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;color:#2b2622}
+.bar button:hover{background:#F3E9D2}
+.intro{max-width:880px;margin:18px auto 6px;padding:0 16px;font-size:14px;line-height:1.5;color:#5a5148}
+.stage{display:flex;flex-direction:column;align-items:center;gap:26px;padding:16px 12px 60px}
+.cap{font:500 12px Outfit,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a6f62;margin-bottom:-14px}
+
+/* ---------- la planche : 300 x 400 mm ---------- */
+.sheet{width:300mm;height:400mm;zoom:var(--z);position:relative;overflow:hidden;padding:12mm;background:var(--paper);color:var(--ink);box-shadow:0 6px 30px rgba(60,40,10,.18);
+  display:grid;grid-template-columns:repeat(12,1fr);column-gap:5mm;row-gap:5mm;font:400 8.6pt/1.38 Outfit,sans-serif}
+.sheet::before{content:"";position:absolute;inset:5mm;border:.5mm solid var(--ink);opacity:.22;pointer-events:none;border-radius:2mm}
+.y76{--paper:#F6EEDC;--ink:#3B2A1C;--a:#D9622B;--b:#E0A526;--c:#7C8B3A;--d:#2F6C73;--e:#F2D9B0;--disp:Fraunces,serif}
+.y17{--paper:#FBF8F1;--ink:#1F2A44;--a:#FF6B5E;--b:#FFC83D;--c:#2BB39A;--d:#1FA2B8;--e:#DDF1EE;--disp:Outfit,sans-serif}
+.sheet svg{display:block;overflow:visible}
+.sheet h2{font:800 15pt/1 var(--disp);margin:0 0 2mm;letter-spacing:-.01em}
+.y17 h2{font-weight:800;text-transform:uppercase;font-size:12.5pt;letter-spacing:.02em}
+.fig{font:500 6.4pt/1 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--a);margin-bottom:1.4mm;display:block}
+.hand{font:600 12.5pt/1.05 Caveat,cursive;color:var(--d);transform:rotate(-3deg);display:inline-block}
+.y17 .hand{color:var(--a)}
+.mono{font-family:"DM Mono",monospace}
+.sm{font-size:7.4pt;line-height:1.32}
+.mod{position:relative;min-width:0}
+.card{background:#fffdf7;border:.35mm solid var(--ink);border-radius:2mm;padding:3.5mm}
+.tint{background:var(--e);border-radius:3mm;padding:4mm}
+
+/* en-tête */
+.head{grid-column:1/-1;position:relative;display:flex;align-items:flex-end;gap:6mm}
+.head .yr{font:900 148pt/.78 var(--disp);color:var(--a);letter-spacing:-.04em;position:relative;z-index:2;text-shadow:1.2mm 1.2mm 0 var(--b)}
+.y17 .head .yr{font-weight:800;text-shadow:1.2mm 1.2mm 0 var(--ink)}
+.head .who{position:relative;z-index:2;padding-bottom:3mm}
+.head .who small{font:500 7.5pt/1 "DM Mono",monospace;letter-spacing:.22em;text-transform:uppercase;display:block;margin-bottom:2mm}
+.head .who strong{font:800 44pt/.9 var(--disp);display:block;letter-spacing:-.02em}
+.head .who em{font:600 15pt/1.1 Caveat,cursive;color:var(--d);font-style:normal;display:block;margin-top:2mm;max-width:95mm}
+.y17 .head .who em{color:var(--d)}
+.badge{position:absolute;right:0;top:0;width:42mm;height:42mm;z-index:3;transform:rotate(9deg)}
+.badge div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 7pt/1.15 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#fff}
+.badge b{font:900 21pt/1 var(--disp);letter-spacing:0;display:block}
+.arcs{position:absolute;right:30mm;bottom:-30mm;width:150mm;height:150mm;z-index:0;opacity:.9}
+
+/* frise */
+.frise{grid-column:1/-1;position:relative;padding-top:1mm}
+.months{display:grid;grid-template-columns:repeat(12,1fr);border-top:.7mm solid var(--ink);margin-top:19mm;position:relative}
+.months span{font:500 6.2pt/1 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.1em;padding:1.4mm 0 0 1mm;border-left:.3mm solid var(--ink);height:4.5mm}
+.ev{position:absolute;width:23mm;font-size:6.8pt;line-height:1.22}
+.ev b{display:block;font:700 6.6pt/1.1 "DM Mono",monospace;color:var(--a)}
+.ev svg{width:10mm;height:10mm;margin-bottom:.6mm}
+.ev.up{bottom:calc(100% - 19.5mm)} .ev.dn{top:27mm}
+.ev::after{content:"";position:absolute;left:4.6mm;width:.3mm;background:var(--ink)}
+.ev.up::after{top:100%;height:var(--s,3mm)} .ev.dn::after{bottom:100%;height:2.2mm}
+.you{position:absolute;top:12.5mm;height:13mm;border:.6mm dashed var(--a);border-radius:2mm;background:color-mix(in srgb,var(--b) 30%,transparent)}
+.you i{position:absolute;left:50%;top:-8mm;transform:translateX(-50%) rotate(-4deg);white-space:nowrap;font:700 15pt/1 Caveat,cursive;color:var(--a)}
+
+/* journal */
+.news{background:#fbf7ea;border:.3mm solid var(--ink);padding:3.5mm 4mm;transform:rotate(-1.2deg);box-shadow:1.2mm 1.4mm 0 rgba(0,0,0,.12)}
+.news .mast{font:900 17pt/1 Fraunces,serif;text-align:center;border-bottom:.8mm double var(--ink);padding-bottom:1.5mm;letter-spacing:.01em}
+.news .dl{display:flex;justify-content:space-between;font:500 5.8pt/1 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em;padding:1.2mm 0;border-bottom:.25mm solid var(--ink)}
+.news h3{font:900 19pt/.95 Fraunces,serif;margin:2.5mm 0 1.5mm;letter-spacing:-.015em}
+.news p{font:400 7.3pt/1.3 Fraunces,serif;margin:0 0 1.6mm;text-align:justify;hyphens:auto}
+.news .cols{columns:2;column-gap:3mm;column-rule:.2mm solid var(--ink)}
+.news h4{font:800 9pt/1.05 Fraunces,serif;margin:0 0 .8mm}
+.news .pic{float:right;width:24mm;margin:0 0 1mm 2.5mm}
+
+/* ticket de caisse */
+.receipt{background:#fff;font:400 7.3pt/1.5 "DM Mono",monospace;padding:4mm 4mm 6mm;transform:rotate(1.6deg);box-shadow:1mm 1.4mm 0 rgba(0,0,0,.12);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 2mm),96% 100%,92% calc(100% - 2mm),88% 100%,84% calc(100% - 2mm),80% 100%,76% calc(100% - 2mm),72% 100%,68% calc(100% - 2mm),64% 100%,60% calc(100% - 2mm),56% 100%,52% calc(100% - 2mm),48% 100%,44% calc(100% - 2mm),40% 100%,36% calc(100% - 2mm),32% 100%,28% calc(100% - 2mm),24% 100%,20% calc(100% - 2mm),16% 100%,12% calc(100% - 2mm),8% 100%,4% calc(100% - 2mm),0 100%)}
+.receipt .t{text-align:center;font-weight:500;letter-spacing:.14em;border-bottom:.25mm dashed #333;padding-bottom:1.4mm;margin-bottom:1.4mm}
+.receipt .r{display:flex;justify-content:space-between;gap:2mm}
+.receipt .r span:last-child{white-space:nowrap}
+.receipt .tot{border-top:.25mm dashed #333;margin-top:1.4mm;padding-top:1.4mm;font-weight:500}
+.receipt .n{font-size:5.8pt;line-height:1.3;color:#666;margin-top:1.5mm;text-align:center}
+
+/* billet de cinéma */
+.tk{display:flex;background:var(--b);border-radius:1.5mm;transform:rotate(-2.2deg);box-shadow:1mm 1.2mm 0 rgba(0,0,0,.14);font:500 6.4pt/1.25 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
+.tk>div{padding:2.6mm 3mm}
+.tk .l{flex:1;border-right:.4mm dashed var(--ink)}
+.tk .l b{display:block;font:900 13pt/1 var(--disp);letter-spacing:0;text-transform:none;margin:1mm 0}
+.tk .rr{writing-mode:vertical-rl;text-align:center;font-size:6pt}
+
+/* disque */
+.disc{display:flex;gap:3.5mm;align-items:flex-start}
+.disc svg{width:27mm;height:27mm;flex:none}
+.disc ol{margin:0;padding-left:4.4mm;font-size:7.5pt;line-height:1.36}
+.disc ol b{font-weight:600}
+
+/* objets */
+.objs{display:grid;gap:3mm}
+.obj{display:flex;gap:2.5mm;align-items:center}
+.obj svg{width:15mm;height:15mm;flex:none}
+.obj b{display:block;font:700 8.6pt/1.1 var(--disp)}
+.obj span{font-size:7.2pt;line-height:1.25;display:block}
+
+/* timbres */
+.stamps{display:flex;gap:3.2mm;align-items:center}
+.stamp{width:27mm;height:33mm;padding:1.6mm;background:
+  radial-gradient(circle at 1.1mm 1.1mm,var(--paper) .75mm,transparent .8mm) -1.1mm -1.1mm/2.2mm 2.2mm,#fffdf7;flex:none;filter:drop-shadow(.5mm .7mm 0 rgba(0,0,0,.16))}
+.stamp>div{height:100%;background:var(--bg,var(--e));border:.3mm solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1.2mm;text-align:center}
+.stamp svg{width:15mm;height:15mm}
+.stamp b{font:800 6.4pt/1.05 var(--disp);text-transform:uppercase;letter-spacing:.04em}
+.stamp i{font:500 5.2pt/1.1 "DM Mono",monospace;font-style:normal}
+.stamp:nth-child(odd){transform:rotate(-3deg)} .stamp:nth-child(even){transform:rotate(2.5deg)}
+
+/* pas encore */
+.later{display:flex;flex-wrap:wrap;gap:1.6mm}
+.later span{border:.3mm dashed var(--ink);border-radius:99px;padding:.9mm 2.4mm;font-size:7.2pt;background:#fffdf7}
+.later b{font:500 6.4pt "DM Mono",monospace;color:var(--a);margin-left:1mm}
+
+/* barres */
+.bars{display:grid;gap:1.3mm;font-size:7.2pt}
+.bars div{display:grid;grid-template-columns:1fr;gap:.5mm}
+.bars i{display:block;height:3.6mm;background:var(--a);border-radius:0 1mm 1mm 0;font:500 6.2pt/3.6mm "DM Mono",monospace;font-style:normal;color:#fff;padding-left:1.2mm;white-space:nowrap}
+
+/* pied */
+.foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;font:500 5.8pt/1.35 "DM Mono",monospace;letter-spacing:.05em;text-transform:uppercase;opacity:.8;border-top:.3mm solid var(--ink);padding-top:2mm}
+
+/* planche 2 */
+.slot{border:.4mm dashed color-mix(in srgb,var(--ink) 55%,transparent);border-radius:1.5mm;background:repeating-linear-gradient(135deg,transparent 0 2.2mm,color-mix(in srgb,var(--ink) 7%,transparent) 2.2mm 2.6mm);display:flex;align-items:center;justify-content:center;text-align:center;font:500 6.3pt/1.3 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:color-mix(in srgb,var(--ink) 70%,transparent);padding:2mm}
+.pola{background:#fff;padding:2.4mm 2.4mm 9mm;box-shadow:1mm 1.5mm 0 rgba(0,0,0,.14);position:relative}
+.pola .slot{height:100%;border-radius:0}
+.pola u{position:absolute;left:0;right:0;bottom:1.6mm;text-align:center;font:600 11pt/1 Caveat,cursive;text-decoration:none;color:var(--ink)}
+.tape{position:absolute;width:16mm;height:5mm;background:color-mix(in srgb,var(--b) 70%,transparent);top:-2.4mm;left:50%;transform:translateX(-50%) rotate(-4deg)}
+.idc{border:.5mm solid var(--ink);border-radius:3mm;background:#fffdf7;overflow:hidden}
+.idc .top{background:var(--ink);color:var(--paper);font:500 6.4pt/1 "DM Mono",monospace;letter-spacing:.2em;text-transform:uppercase;padding:2mm 3.5mm;display:flex;justify-content:space-between}
+.idc dl{margin:0;padding:3mm 3.5mm;display:grid;grid-template-columns:auto 1fr;gap:1.6mm 3mm;align-items:baseline}
+.idc dt{font:500 6pt/1 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.1em;opacity:.7}
+.idc dd{margin:0;font:700 11pt/1.05 var(--disp)}
+.idc dd.q{font:600 11.5pt/1 Caveat,cursive;color:var(--a);border-bottom:.3mm dotted var(--ink);padding-bottom:.6mm}
+.pass{display:flex;border:.45mm solid var(--ink);border-radius:2.5mm;background:#fffdf7;overflow:hidden;transform:rotate(-1.4deg);box-shadow:1mm 1.4mm 0 rgba(0,0,0,.12)}
+.pass .m{flex:1;padding:3mm 3.5mm}
+.pass .s{width:27mm;border-left:.45mm dashed var(--ink);padding:3mm 2.5mm;background:var(--e)}
+.pass .rt{display:flex;align-items:center;gap:3mm;font:900 21pt/1 var(--disp)}
+.pass .rt svg{width:13mm;height:8mm}
+.pass small{font:500 5.6pt/1.2 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.1em;opacity:.7;display:block}
+.pass .g{display:grid;grid-template-columns:repeat(3,auto);gap:1.5mm 5mm;margin-top:2mm}
+.pass .g b{font:600 8pt/1.1 Outfit,sans-serif;display:block}
+.bc{height:8mm;margin-top:2mm;background:repeating-linear-gradient(90deg,var(--ink) 0 .5mm,transparent .5mm 1.1mm,var(--ink) 1.1mm 1.4mm,transparent 1.4mm 2.6mm,var(--ink) 2.6mm 3.4mm,transparent 3.4mm 3.9mm)}
+.pc{background:#fffdf7;border:.3mm solid var(--ink);padding:3mm;display:grid;grid-template-columns:1fr 20mm;gap:3mm;box-shadow:1mm 1.3mm 0 rgba(0,0,0,.12)}
+.pc .ln{border-bottom:.25mm solid color-mix(in srgb,var(--ink) 35%,transparent);height:5.2mm;font:600 11.5pt/5.4mm Caveat,cursive;color:var(--d);white-space:nowrap;overflow:hidden}
+.pc .st{border:.3mm dashed var(--ink);height:17mm;display:flex;align-items:center;justify-content:center}
+.pc .st svg{width:12mm;height:12mm}
+.life{position:relative;height:34mm}
+.life .ax{position:absolute;left:0;right:0;top:17mm;height:1.2mm;background:var(--ink);border-radius:1mm}
+.life .tick{position:absolute;top:19.5mm;font:500 6pt/1 "DM Mono",monospace;transform:translateX(-50%)}
+.life .tick::before{content:"";position:absolute;left:50%;top:-3.4mm;width:.3mm;height:2.6mm;background:var(--ink)}
+.life .mk{position:absolute;transform:translateX(-50%);text-align:center;font-size:7pt;line-height:1.15;width:30mm}
+.life .mk b{display:block;font:800 10pt/1 var(--disp);color:var(--a)}
+.life .mk::after{content:"";position:absolute;left:50%;width:3.4mm;height:3.4mm;border-radius:50%;background:var(--a);border:.5mm solid var(--paper);transform:translateX(-50%)}
+.life .mk.t{bottom:20.5mm} .life .mk.t::after{bottom:-5mm}
+.life .mk.b{top:24mm} .life .mk.b::after{top:-8.3mm}
+.life .mk.o b{color:color-mix(in srgb,var(--ink) 55%,transparent);font:600 11pt/1 Caveat,cursive}
+.life .mk.o::after{background:var(--paper);border:.45mm dashed var(--ink)}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:1.6mm 3mm;align-items:center;font-size:7.6pt;line-height:1.2}
+.cmp .h{font:500 6.2pt/1 "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--a)}
+.cmp b{font:800 11pt/1 var(--disp);display:block}
+.cmp .ar{font:700 12pt/1 Outfit;color:var(--a)}
+.cmp>div:nth-child(3n+1){text-align:right}
+.tribe{display:flex;justify-content:space-around;align-items:flex-end;text-align:center;gap:2mm}
+.tribe div{font-size:7pt;line-height:1.2}
+.tribe svg{width:17mm;height:17mm;margin:0 auto 1mm}
+.tribe b{display:block;font:800 11pt/1 var(--disp)}
+.tribe .me b{font-size:15pt;color:var(--a)}
+.tribe .me svg{width:23mm;height:23mm}
+.qr{width:19mm;height:19mm;background:#fff;border:.3mm solid var(--ink);padding:1.2mm;flex:none}
+.dots{display:flex;flex-wrap:wrap;gap:.7mm;width:100%}
+.dots i{width:2.5mm;height:2.5mm;border-radius:50%;background:var(--d)}
+.dots i.n{background:var(--a)}
+
+/* réglages après premier rendu */
+.sheet{isolation:isolate;font-size:9.8pt}
+.arcs{z-index:-1;right:-38mm;top:-98mm;bottom:auto}
+.sm{font-size:8.4pt}
+.ev{font-size:7.7pt}.ev b{font-size:7.2pt}
+.news p{font-size:8.5pt;text-align:left}.news h4{font-size:10pt}.news .cols>div{break-inside:avoid;margin-bottom:1.5mm}
+.news h3{font-size:22pt}
+.receipt{font-size:8.3pt}.receipt .n{font-size:6.4pt}
+.obj svg{width:18mm;height:18mm}.obj b{font-size:10.2pt}.obj span{font-size:8.3pt}
+.disc ol{font-size:8.6pt}.bars{font-size:8.2pt}.bars i{height:4.2mm;line-height:4.2mm;font-size:6.8pt}
+.tk{font-size:7pt}.tk .l b{font-size:15pt}
+.stamp{width:30mm;height:37mm}.stamp svg{width:17mm;height:17mm}.stamp b{font-size:7pt}.stamp i{font-size:5.6pt}
+.later span{font-size:8.4pt;padding:1.1mm 2.8mm}.later b{font-size:7.2pt}
+.hand{font-size:14pt}
+.cmp{font-size:8.4pt}.tribe div{font-size:7.8pt}.life .mk{font-size:7.6pt}
+.fig{font-size:6.8pt}
+.stamps{gap:2.2mm}
+.y17 .tint .obj svg{width:14.5mm;height:14.5mm}
+
+@page{size:300mm 400mm;margin:0}
+@media print{body{background:#fff}.bar,.intro,.cap{display:none}.stage{padding:0;gap:0;display:block}.sheet{zoom:1;box-shadow:none;break-after:page}}
+</style>
+</head>
+<body>
+<div class="bar"><b>La Belle Année</b>
+<button data-go="m1">1976 · Le monde</button><button data-go="m2">1976 · La petite histoire</button>
+<button data-go="r1">2017 · Le monde</button><button data-go="r2">2017 · La petite histoire</button></div>
+<p class="intro">Quatre planches au format réel 30 × 40 cm (impression : une planche par page, sans marge). Les zones hachurées et les mentions manuscrites « à compléter » sont les emplacements que la famille remplit à la commande : rien n'a été inventé sur Mickaël, Raphaël ou leurs proches. Les prix d'époque marqués ≈ sont des ordres de grandeur à recouper avant impression.</p>
+
+<!-- bibliothèque d'illustrations réutilisables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-concorde" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 62 L70 30 Q88 22 94 26 Q90 34 76 42 L60 52 L44 84 L36 82 L42 58 L24 66 L18 76 L12 74 Z" fill="#fffdf7"/><path d="M70 30 L60 52" /><path d="M2 70 h8M4 78 h10" stroke="var(--a)"/></g>
+<g id="i-clock" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"><circle cx="50" cy="52" r="34" fill="var(--b)"/><path d="M50 30 v22 l14 10"/><path d="M26 16 l-8 8M74 16 l8 8"/><path d="M80 44 q10 8 0 16" stroke="var(--a)"/></g>
+<g id="i-computer" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><rect x="14" y="22" width="72" height="44" rx="4" fill="#fffdf7"/><rect x="22" y="30" width="56" height="28" fill="var(--c)"/><path d="M8 82 h84 l-8 -16 H16 Z" fill="var(--e)"/><path d="M30 44 h16M30 50 h26" stroke="#fffdf7"/></g>
+<g id="i-goal" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="miter"><path d="M14 84 V24 H86 V84" stroke-width="6" stroke="var(--c)"/><path d="M14 84 V24 H86 V84"/><path d="M24 34 H76 M24 46 H76 M24 58 H76 M24 70 H76 M32 28 V82 M44 28 V82 M56 28 V82 M68 28 V82" stroke-width=".8"/><circle cx="50" cy="80" r="9" fill="#fffdf7"/></g>
+<g id="i-loto" stroke="var(--ink)" stroke-width="2.4"><circle cx="34" cy="38" r="20" fill="var(--a)"/><circle cx="66" cy="44" r="20" fill="var(--b)"/><circle cx="46" cy="68" r="20" fill="var(--d)"/><text x="34" y="45" font-family="Outfit" font-weight="800" font-size="18" text-anchor="middle" fill="#fff" stroke="none">19</text><text x="66" y="51" font-family="Outfit" font-weight="800" font-size="18" text-anchor="middle" fill="var(--ink)" stroke="none">5</text><text x="46" y="75" font-family="Outfit" font-weight="800" font-size="18" text-anchor="middle" fill="#fff" stroke="none">76</text></g>
+<g id="i-sail" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M50 8 V70"/><path d="M54 14 Q84 40 80 66 H54 Z" fill="#fffdf7"/><path d="M46 20 Q24 44 22 66 H46 Z" fill="var(--a)"/><path d="M12 72 H90 Q84 88 70 88 H30 Q18 88 12 72 Z" fill="var(--d)"/><path d="M4 94 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0" stroke="var(--d)"/></g>
+<g id="i-sun" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"><circle cx="50" cy="50" r="22" fill="var(--b)"/><path d="M50 8 v12M50 80 v12M8 50 h12M80 50 h12M20 20 l9 9M71 71 l9 9M80 20 l-9 9M29 71 l-9 9" stroke="var(--a)" stroke-width="4"/></g>
+<g id="i-mars" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 86 Q50 66 96 86 V98 H4 Z" fill="var(--a)"/><path d="M34 56 H66 L72 68 H28 Z" fill="#fffdf7"/><path d="M34 68 L24 84M66 68 L76 84M50 68 V82"/><path d="M50 56 V36"/><path d="M38 34 Q50 20 62 34 Z" fill="var(--b)"/><circle cx="82" cy="20" r="3" fill="var(--ink)"/><circle cx="18" cy="14" r="2" fill="var(--ink)"/></g>
+<g id="i-hurdle" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"><path d="M18 90 V44 H82 V90"/><rect x="14" y="38" width="72" height="12" fill="#fffdf7"/><path d="M26 38 l8 12M42 38 l8 12M58 38 l8 12M74 38 l8 12" stroke="var(--a)"/><circle cx="50" cy="18" r="10" fill="var(--b)"/><text x="50" y="23" font-family="Outfit" font-weight="800" font-size="13" text-anchor="middle" fill="var(--ink)" stroke="none">1</text></g>
+<g id="i-clap" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><rect x="12" y="42" width="76" height="44" fill="#fffdf7"/><path d="M12 42 L84 22 L80 10 L8 30 Z" fill="var(--ink)"/><path d="M24 26 l10 10M44 20 l10 10M64 15 l10 10" stroke="#fffdf7" stroke-width="5"/><path d="M22 58 h56M22 70 h34"/></g>
+<g id="i-synth" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><rect x="8" y="30" width="84" height="44" rx="4" fill="var(--d)"/><rect x="14" y="52" width="72" height="18" fill="#fffdf7"/><path d="M26 52 v18M38 52 v18M50 52 v18M62 52 v18M74 52 v18"/><circle cx="22" cy="41" r="3.5" fill="var(--b)"/><circle cx="36" cy="41" r="3.5" fill="var(--a)"/><circle cx="50" cy="41" r="3.5" fill="var(--b)"/><path d="M62 41 q6 -8 12 0 t12 0" stroke="#fffdf7"/></g>
+<g id="i-tel" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M16 88 L24 50 H76 L84 88 Z" fill="var(--c)"/><path d="M10 40 Q10 22 28 22 H72 Q90 22 90 40 V46 H72 V38 H28 V46 H10 Z" fill="var(--c)"/><circle cx="50" cy="68" r="15" fill="#fffdf7"/><circle cx="50" cy="68" r="4" fill="var(--ink)"/><circle cx="50" cy="57" r="1.6" fill="var(--ink)"/><circle cx="59" cy="62" r="1.6" fill="var(--ink)"/><circle cx="60" cy="73" r="1.6" fill="var(--ink)"/><circle cx="41" cy="62" r="1.6" fill="var(--ink)"/><circle cx="40" cy="73" r="1.6" fill="var(--ink)"/></g>
+<g id="i-tv" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M36 8 L50 22 L68 6"/><rect x="10" y="22" width="80" height="54" rx="8" fill="var(--a)"/><rect x="18" y="30" width="48" height="38" rx="8" fill="#fffdf7"/><circle cx="78" cy="38" r="4" fill="var(--b)"/><circle cx="78" cy="52" r="4" fill="var(--b)"/><path d="M73 64 h10"/><path d="M26 76 L20 92M74 76 L80 92"/><text x="42" y="56" font-family="Outfit" font-weight="800" font-size="16" text-anchor="middle" fill="var(--ink)" stroke="none">1·2·3</text></g>
+<g id="i-vinyl" stroke="var(--ink)" stroke-width="2.4"><circle cx="50" cy="50" r="44" fill="var(--ink)"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--paper)" stroke-width=".6"/><circle cx="50" cy="50" r="27" fill="none" stroke="var(--paper)" stroke-width=".6"/><circle cx="50" cy="50" r="17" fill="var(--a)"/><circle cx="50" cy="50" r="5" fill="var(--paper)"/></g>
+<g id="i-car" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 70 V54 L20 50 L32 30 H70 L84 50 L94 54 V70 Z" fill="var(--b)"/><path d="M36 36 H52 V50 H27 Z M58 36 H67 L76 50 H58 Z" fill="#fffdf7"/><circle cx="28" cy="72" r="10" fill="var(--ink)"/><circle cx="28" cy="72" r="4" fill="#fffdf7"/><circle cx="74" cy="72" r="10" fill="var(--ink)"/><circle cx="74" cy="72" r="4" fill="#fffdf7"/></g>
+<g id="i-fin" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M36 70 Q44 26 70 16 Q62 44 72 70 Z" fill="var(--d)"/><path d="M4 72 q10 -8 20 0 t20 0 t20 0 t20 0 t12 0M10 86 q10 -8 20 0 t20 0 t20 0 t20 0"/></g>
+<g id="i-coin" stroke="var(--ink)" stroke-width="2.4"><circle cx="50" cy="50" r="42" fill="var(--b)"/><circle cx="50" cy="50" r="33" fill="none" stroke-width="1" stroke-dasharray="2 3"/><text x="50" y="62" font-family="Fraunces" font-weight="900" font-size="36" text-anchor="middle" fill="var(--ink)" stroke="none">1 F</text></g>
+<g id="i-gym" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"><rect x="14" y="18" width="72" height="40" rx="4" fill="var(--ink)"/><text x="50" y="48" font-family="DM Mono" font-weight="500" font-size="27" text-anchor="middle" fill="var(--b)" stroke="none">1.00</text><path d="M30 58 V90M70 58 V90M20 90 H80"/></g>
+<!-- 2017 -->
+<g id="i-spinner" stroke="var(--ink)" stroke-width="2.4"><path d="M50 50 m0 -40 a16 16 0 0 1 14 24 l6 10 a16 16 0 1 1 -8 24 l-12 0 a16 16 0 1 1 -8 -24 l6 -10 a16 16 0 0 1 2 -24 z" fill="var(--a)"/><circle cx="50" cy="24" r="8" fill="var(--paper)"/><circle cx="74" cy="66" r="8" fill="var(--paper)"/><circle cx="26" cy="66" r="8" fill="var(--paper)"/><circle cx="50" cy="52" r="9" fill="var(--b)"/></g>
+<g id="i-console" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><rect x="6" y="28" width="88" height="44" rx="10" fill="var(--ink)"/><rect x="6" y="28" width="20" height="44" rx="9" fill="var(--c)"/><rect x="74" y="28" width="20" height="44" rx="9" fill="var(--b)"/><rect x="30" y="34" width="40" height="32" fill="var(--e)"/><circle cx="16" cy="42" r="3.4" fill="var(--ink)"/><circle cx="84" cy="58" r="3.4" fill="var(--ink)"/><path d="M13 58 h6M16 55 v6M81 42 h6"/></g>
+<g id="i-phone" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><rect x="28" y="6" width="44" height="88" rx="9" fill="var(--ink)"/><rect x="32" y="10" width="36" height="80" rx="6" fill="var(--d)"/><rect x="41" y="10" width="18" height="5" rx="2" fill="var(--ink)"/><circle cx="50" cy="44" r="9" fill="var(--b)"/><path d="M38 68 h24M42 76 h16" stroke="#fff"/></g>
+<g id="i-capsule" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 30 Q50 -8 86 30 Q50 22 14 30 Z" fill="var(--a)"/><path d="M14 30 L42 66M86 30 L58 66M50 24 V66M32 27 L46 66M68 27 L54 66" stroke-width="1.2"/><path d="M40 66 H60 L68 86 Q50 96 32 86 Z" fill="var(--e)"/><circle cx="50" cy="78" r="4.5" fill="var(--d)"/></g>
+<g id="i-saturn" fill="none" stroke="var(--ink)" stroke-width="2.4"><ellipse cx="50" cy="52" rx="44" ry="12" transform="rotate(-18 50 52)" stroke="var(--a)" stroke-width="4"/><circle cx="50" cy="52" r="23" fill="var(--b)"/><path d="M28 46 q22 8 44 -4M30 60 q20 6 40 -4" stroke-width="1.2"/><path d="M11 66 A44 12 -18 0 0 92 40" stroke="var(--a)" stroke-width="4"/></g>
+<g id="i-planets" stroke="var(--ink)" stroke-width="2"><circle cx="14" cy="50" r="12" fill="var(--a)"/><circle cx="34" cy="30" r="5" fill="var(--d)"/><circle cx="46" cy="62" r="6" fill="var(--c)"/><circle cx="58" cy="36" r="5.5" fill="var(--b)"/><circle cx="68" cy="60" r="5" fill="var(--d)"/><circle cx="80" cy="40" r="6" fill="var(--c)"/><circle cx="90" cy="64" r="4" fill="var(--b)"/><circle cx="26" cy="68" r="4" fill="var(--b)"/></g>
+<g id="i-eclipse" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"><path d="M50 6 v10M50 84 v10M6 50 h10M84 50 h10M19 19 l7 7M74 74 l7 7M81 19 l-7 7M26 74 l-7 7" stroke="var(--b)" stroke-width="4"/><circle cx="50" cy="50" r="27" fill="var(--b)"/><circle cx="54" cy="48" r="25" fill="var(--ink)"/></g>
+<g id="i-train" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 66 Q8 40 40 36 H96 V66 Z" fill="#fffdf7"/><path d="M4 66 Q6 54 16 48 H96 V58 H10" fill="var(--d)"/><path d="M26 42 Q34 38 44 38 V46 H22 Z" fill="var(--ink)"/><rect x="52" y="40" width="14" height="7" fill="var(--ink)"/><rect x="72" y="40" width="14" height="7" fill="var(--ink)"/><path d="M0 74 H100"/><circle cx="30" cy="70" r="4" fill="var(--ink)"/><circle cx="76" cy="70" r="4" fill="var(--ink)"/></g>
+<g id="i-ball" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><circle cx="50" cy="50" r="40" fill="#fffdf7"/><path d="M50 34 L65 45 L59 62 H41 L35 45 Z" fill="var(--ink)"/><path d="M50 34 V12M65 45 L86 38M59 62 L72 80M41 62 L28 80M35 45 L14 38" fill="none"/></g>
+<g id="i-torch" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><path d="M50 6 Q70 26 60 42 Q56 30 50 28 Q44 36 46 44 Q30 34 50 6 Z" fill="var(--a)"/><path d="M36 46 H64 L56 94 H44 Z" fill="var(--b)"/><path d="M34 46 H66" stroke-width="5"/></g>
+<g id="i-dome" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><path d="M4 56 Q50 14 96 56 Z" fill="var(--e)"/><path d="M14 52 L30 36 L46 52 L62 36 L78 52M22 44 L38 28 L54 44 L70 28 L86 48M30 52 L46 36 L62 52 L78 36" stroke-width="1.1"/><rect x="16" y="56" width="20" height="16" fill="#fffdf7"/><rect x="42" y="56" width="26" height="20" fill="#fffdf7"/><rect x="72" y="56" width="14" height="14" fill="#fffdf7"/><path d="M2 84 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0" stroke="var(--d)"/></g>
+<g id="i-drums" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="66" r="24" fill="var(--a)"/><circle cx="50" cy="66" r="15" fill="#fffdf7"/><rect x="10" y="44" width="24" height="14" rx="2" fill="var(--b)"/><rect x="66" y="44" width="24" height="14" rx="2" fill="var(--b)"/><path d="M22 58 V92M78 58 V92"/><ellipse cx="18" cy="22" rx="16" ry="4" fill="var(--b)"/><path d="M18 26 V44"/><ellipse cx="84" cy="26" rx="14" ry="4" fill="var(--b)"/><path d="M84 30 V44"/><path d="M40 12 L56 40M64 10 L52 38" stroke-width="3"/></g>
+<g id="i-piano" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><rect x="6" y="30" width="88" height="46" rx="3" fill="#fffdf7"/><rect x="6" y="20" width="88" height="12" rx="3" fill="var(--d)"/><path d="M18.5 32 V76M31 32 V76M43.5 32 V76M56 32 V76M68.5 32 V76M81 32 V76" stroke-width="1.6"/><g fill="var(--ink)" stroke="none"><rect x="14.5" y="32" width="8" height="26"/><rect x="27" y="32" width="8" height="26"/><rect x="52" y="32" width="8" height="26"/><rect x="64.5" y="32" width="8" height="26"/><rect x="77" y="32" width="8" height="26"/></g></g>
+<g id="i-light" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M40 34 H60 L66 86 H34 Z" fill="#fffdf7"/><path d="M38.5 48 H61.5 L63 62 H37 Z" fill="var(--a)"/><rect x="38" y="20" width="24" height="14" fill="var(--b)"/><path d="M36 20 L50 8 L64 20 Z" fill="var(--ink)"/><path d="M20 86 Q50 74 80 86 V94 H20 Z" fill="var(--c)"/><path d="M66 24 L92 14M66 30 L92 34M34 24 L8 14M34 30 L8 34" stroke="var(--b)"/></g>
+<g id="i-tower" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><path d="M50 4 V20 L56 22 V40 L62 42 V64 L68 66 V92 H32 V66 L38 64 V42 L44 40 V22 Z" fill="var(--e)"/><rect x="8" y="64" width="16" height="28" fill="#fffdf7"/><rect x="76" y="54" width="16" height="38" fill="#fffdf7"/><path d="M2 92 H98"/><circle cx="84" cy="20" r="9" fill="var(--b)"/></g>
+<g id="i-plane" fill="var(--ink)"><path d="M4 22 L46 14 L64 2 L70 4 L58 16 L84 14 Q94 14 96 18 Q94 22 84 22 L58 22 L70 34 L64 36 L46 24 Z" transform="rotate(8 50 20)"/></g>
+<g id="i-baby" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"><circle cx="50" cy="52" r="30" fill="var(--e)"/><path d="M40 28 Q50 14 60 28" /><circle cx="40" cy="50" r="2.4" fill="var(--ink)"/><circle cx="60" cy="50" r="2.4" fill="var(--ink)"/><path d="M42 62 Q50 70 58 62"/><circle cx="32" cy="60" r="4" fill="var(--a)" stroke="none" opacity=".5"/><circle cx="68" cy="60" r="4" fill="var(--a)" stroke="none" opacity=".5"/></g>
+<g id="i-face" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"><circle cx="50" cy="52" r="30" fill="var(--e)"/><circle cx="40" cy="50" r="2.4" fill="var(--ink)"/><circle cx="60" cy="50" r="2.4" fill="var(--ink)"/><path d="M42 62 Q50 70 58 62"/><text x="50" y="16" font-family="Caveat" font-weight="700" font-size="16" text-anchor="middle" fill="var(--ink)" stroke="none">photo</text></g>
+<g id="i-cam" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="10" y="28" width="80" height="52" rx="6"/><path d="M34 28 L40 16 H60 L66 28"/><circle cx="50" cy="54" r="15"/></g>
+<g id="i-cake" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="14" y="48" width="72" height="38" rx="4" fill="var(--e)"/><path d="M14 62 q9 8 18 0 t18 0 t18 0 t18 0" stroke="var(--a)"/><path d="M30 48 V32M50 48 V32M70 48 V32"/><path d="M30 26 q-4 -6 0 -12 q4 6 0 12M50 26 q-4 -6 0 -12 q4 6 0 12M70 26 q-4 -6 0 -12 q4 6 0 12" fill="var(--b)"/></g>
+<g id="i-globe" fill="none" stroke="var(--ink)" stroke-width="2.4"><circle cx="50" cy="50" r="40" fill="var(--e)"/><path d="M10 50 H90M50 10 V90M50 10 Q24 50 50 90M50 10 Q76 50 50 90" stroke-width="1.4"/></g>
+<g id="i-burst"><path d="M50 0 L58 12 L71 5 L74 19 L88 17 L86 31 L99 35 L91 47 L100 58 L88 64 L92 78 L78 78 L76 92 L63 87 L55 99 L46 88 L33 94 L30 80 L16 81 L20 67 L7 61 L16 50 L6 39 L19 34 L16 20 L30 21 L33 7 L45 13 Z" fill="var(--d)"/></g>
+</defs></svg>
+<div class="stage">

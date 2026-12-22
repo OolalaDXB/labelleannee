@@ -1,0 +1,73 @@
+
+/* ---------- atelier : formulaire + aperçu ---------- */
+body{background:#ECE7DD}
+.app{display:grid;grid-template-columns:372px 1fr;min-height:100vh}
+.side{background:#FBF8F1;border-right:1px solid #d9d0bf;padding:18px 18px 60px;font-size:13.5px;line-height:1.4;height:100vh;overflow:auto;position:sticky;top:0}
+.side h1{font:900 26px/1 Fraunces,serif;margin:0 0 4px;color:#3B2A1C}
+.side .lead{color:#6b6055;margin:0 0 14px}
+.side fieldset{border:0;border-top:1px solid #e2d9c6;margin:0;padding:12px 0 6px}
+.side legend{font:600 11px/1 "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#D9622B;padding:0 8px 0 0}
+.side label{display:block;font-weight:500;font-size:12px;color:#5a5148;margin:8px 0 3px}
+.side input,.side select,.side textarea{width:100%;font:400 14px Outfit,sans-serif;padding:7px 9px;border:1px solid #cfc4ae;border-radius:8px;background:#fff;color:#2b2622}
+.side textarea{min-height:58px;resize:vertical}
+.side input:focus,.side select:focus,.side textarea:focus{outline:2px solid #2F6C73;outline-offset:1px}
+.row{display:grid;gap:8px}.r2{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}.r4{grid-template-columns:1.2fr 1.5fr .8fr 1fr}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.btn{font:500 13px Outfit,sans-serif;border:1px solid #cfc4ae;background:#fff;border-radius:99px;padding:7px 13px;cursor:pointer;color:#2b2622}
+.btn:hover{background:#F3E9D2}
+.btn[aria-pressed=true]{background:#3B2A1C;border-color:#3B2A1C;color:#fff}
+.btn.go{background:#D9622B;border-color:#D9622B;color:#fff;font-weight:600}
+.btn.go:hover{background:#c2531f}
+.hint{font-size:12px;color:#7a6f62;margin:6px 0}
+details{margin-top:4px}details>summary{cursor:pointer;font-weight:600;padding:6px 0;color:#3B2A1C}
+.main{padding:14px 16px 60px;min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.top .sp{flex:1}
+.status{font:500 12px "DM Mono",monospace;color:#7a6f62}
+.wrap{display:flex;justify-content:center}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font:500 11px "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:#9a8f80;margin:0 0 12px}
+.steps b{color:#3B2A1C;font-weight:500}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{height:auto;position:static;border-right:0;border-bottom:1px solid #d9d0bf}}
+
+/* photos réelles dans les polaroïds et médaillons */
+.pola .ph,.tribe .ph{width:100%;height:100%;object-fit:cover;display:block}
+.tribe .ph{border-radius:50%}
+.pcx{background:#fffdf7;border:.3mm solid var(--ink);padding:3mm;display:grid;grid-template-columns:1fr 20mm;gap:3mm;box-shadow:1mm 1.3mm 0 rgba(0,0,0,.12)}
+.pcx .tx{font:600 11.5pt/5.4mm Caveat,cursive;color:var(--d);min-height:21.6mm;background:repeating-linear-gradient(transparent 0 5.15mm,color-mix(in srgb,var(--ink) 35%,transparent) 5.15mm 5.4mm);white-space:pre-wrap;overflow:hidden;max-height:27mm}
+.pcx .tx.ph0{opacity:.55}
+.pcx .st{border:.3mm dashed var(--ink);height:17mm;display:flex;align-items:center;justify-content:center}
+.pcx .st svg{width:12mm;height:12mm}
+
+/* ---------- édition petit coin ---------- */
+.sheet.coin{display:block;padding:10mm}
+.sheet.coin.land{width:400mm;height:300mm}
+.coin .chead{display:flex;align-items:flex-end;gap:5mm;height:27mm;position:relative}
+.coin .chead .yr{font:900 74pt/.8 var(--disp);color:var(--a);letter-spacing:-.04em;text-shadow:.8mm .8mm 0 var(--b)}
+.y17.coin .chead .yr{text-shadow:.8mm .8mm 0 var(--ink)}
+.coin .chead strong{font:800 27pt/.95 var(--disp);display:block}
+.coin .chead small{font:500 6.6pt/1 "DM Mono",monospace;letter-spacing:.2em;text-transform:uppercase;display:block;margin-bottom:1.5mm}
+.coin .chead em{font:600 13pt/1 Caveat,cursive;color:var(--d);font-style:normal}
+.coin .chead .tag{margin-left:auto;align-self:center;background:var(--d);color:#fff;font:500 6.8pt/1.3 "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase;padding:2.5mm 4mm;border-radius:99px;transform:rotate(-2deg)}
+.coin .frise{margin-top:4mm}
+.coin .cbody{position:absolute;left:10mm;top:94mm;column-gap:5mm;column-rule:.25mm dashed color-mix(in srgb,var(--ink) 30%,transparent);transform-origin:0 0;column-fill:balance}
+.coin .cc{break-inside:avoid;margin:0 0 4.5mm;position:relative}
+.coin .cc h2{font-size:12pt;margin-bottom:1.5mm}
+.coin .foot{position:absolute;left:10mm;right:10mm;bottom:7mm}
+.coin .receipt{margin:0 3mm}
+.coin .stamps{flex-wrap:wrap}
+.coin .stamp{width:24mm;height:30mm}.coin .stamp svg{width:13mm;height:13mm}
+.nums{display:grid;grid-template-columns:auto 1fr;gap:1.2mm 3mm;align-items:baseline;font-size:8.4pt}
+.nums b{font:800 12pt/1 var(--disp);color:var(--a);white-space:nowrap}
+.nums .mono{font-size:8pt;word-break:break-all}
+.quiz{margin:0;padding-left:4.6mm;font-size:8.6pt;line-height:1.35}
+.quiz li{margin-bottom:1.3mm}
+.ans{transform:rotate(180deg);font:500 6.2pt/1.35 "DM Mono",monospace;background:var(--e);border-radius:1.5mm;padding:1.8mm 2.5mm;margin-top:2mm}
+.conv{width:100%;border-collapse:collapse;font:400 8.2pt "DM Mono",monospace}
+.conv td{border-bottom:.25mm dashed color-mix(in srgb,var(--ink) 40%,transparent);padding:.9mm 0}
+.conv td:last-child{text-align:right;font-weight:500}
+.find{margin:0;padding:0;list-style:none;font-size:8.4pt}
+.find li{padding-left:5mm;position:relative;margin-bottom:1mm}
+.find li::before{content:"";position:absolute;left:0;top:.9mm;width:2.6mm;height:2.6mm;border:.35mm solid var(--ink);border-radius:.6mm}
+@media print{.side,.top,.steps{display:none!important}.app{display:block}.main{padding:0}.wrap{display:block}body{background:#fff}}
+
+.tph{margin:0 0 8px}.tph label{font-weight:400;font-size:11.5px;margin-top:4px}

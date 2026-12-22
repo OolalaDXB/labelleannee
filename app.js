@@ -1,0 +1,346 @@
+// ===================== Atelier : génération déterministe =====================
+// Mêmes données en entrée, même planche en sortie. Aucun appel réseau, aucune IA.
+const NOW = new Date(), THIS = NOW.getFullYear();
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const MABR = ['Janv','Févr','Mars','Avril','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
+const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const u = (id, st) => `<svg viewBox="0 0 100 100"${st ? ` style="${st}"` : ''}><use href="#${id}"/></svg>`;
+const obj = o => `<div class="obj">${u(o[0])}<div><b>${o[1]}</b><span>${o[2]}</span></div></div>`;
+const fr = n => n.toLocaleString('fr-FR');
+
+// ---------- base documentaire (extrait : deux années) ----------
+const ARCS76 = (o, c) => `<svg class="arcs" viewBox="0 0 100 100" style="${o}"><g fill="none" stroke-width="5"><circle cx="50" cy="50" r="47" stroke="var(--${c[0]})"/><circle cx="50" cy="50" r="41" stroke="var(--${c[1]})"/><circle cx="50" cy="50" r="35" stroke="var(--${c[2]})"/><circle cx="50" cy="50" r="29" stroke="var(--${c[3]})"/></g></svg>`;
+const ARCS17 = o => `<svg class="arcs" viewBox="0 0 100 100" style="opacity:.55;${o}"><g><circle cx="50" cy="50" r="46" fill="var(--e)"/><circle cx="22" cy="22" r="9" fill="var(--b)"/><circle cx="84" cy="30" r="5" fill="var(--a)"/><circle cx="70" cy="80" r="7" fill="var(--c)"/></g></svg>`;
+
+const DATA = {
+  1976: {
+    year: 1976, cls: 'y76', rows: '58mm 50mm 127mm 73mm 36mm 7mm',
+    arcs: ARCS76('', 'abcd'), arcs2: ARCS76('right:-30mm;top:-104mm', 'dcba'),
+    tagline: (m, e) => (m >= 5 && m <= 8) ? `Le monde tel qu'il tournait l'été de ta naissance` : `Le monde tel qu'il tournait l'année de ta naissance`,
+    events: [
+      [0, 1, 31, 'i-concorde', '21 janvier', 'Concorde embarque ses premiers passagers'],
+      [25, 1, 30, 'i-computer', '1er avril', 'Apple naît dans un garage de Californie'],
+      [39, 1, 28, 'i-loto', '19 mai', 'Premier tirage du Loto'],
+      [52.5, 1, 32, 'i-mars', '20 juillet', 'La sonde Viking 1 se pose sur Mars'],
+      [77, 1, 30, 'i-clap', '27 octobre', `L'Aile ou la Cuisse sort au cinéma`],
+      [89.5, 1, 29, 'i-synth', 'Décembre', 'Jean-Michel Jarre publie Oxygène'],
+      [16.6, 0, 36, '', '28 mars', `Première « heure d'été » : on avance les pendules pour économiser l'énergie`],
+      [33.3, 0, 30, '', '12 mai', 'Saint-Étienne perd 1-0 en finale à Glasgow'],
+      [46, 0, 28, '', '29 juin', 'Tabarly gagne la Transat en solitaire'],
+      [58.3, 0, 27, '', '28 juillet', 'Guy Drut en or sur 110 m haies'],
+      [69.5, 0, 30, '', '25 août', 'Raymond Barre devient Premier ministre']],
+    news: { mast: 'La Gazette de 1976', h: 'La France a soif', pic: 'i-sun',
+      p: `Pas une vraie pluie depuis des mois. L'été 1976 reste celui de la grande sécheresse : champs grillés, rivières à sec, arrosage interdit. Même en Bretagne, les prairies ont jauni. À la rentrée, le gouvernement crée un « impôt sécheresse » pour aider les agriculteurs.`,
+      cols: [['Un robot sur Mars', `20 juillet : la sonde américaine Viking 1 se pose sur la planète rouge et envoie les premières photos prises depuis son sol.`],
+        ['Un 10 sur 10', `18 juillet, Jeux de Montréal : Nadia Comaneci, 14 ans, obtient la première note parfaite de la gymnastique olympique. Le tableau, prévu pour trois chiffres, affiche 1.00.`],
+        ['Tabarly, seul à bord', `29 juin : Éric Tabarly gagne la Transat anglaise sur Pen Duick VI, un voilier conçu pour quatorze équipiers.`]] },
+    newsHand: (m, e) => (m >= 5 && m <= 8) ? `Tu es né${e} en plein dedans : l'été où il n'a pas plu.` : `Ton année : celle de l'été où il n'a pas plu.`,
+    receipt: [['Baguette', '≈ 1,00 F'], ['Timbre pour une lettre', '0,80 F'], ['Litre de super', '≈ 2,00 F'], ['Place de cinéma', '≈ 9,00 F']],
+    smic: [['SMIC horaire (1er juillet)', '8,58 F'], ['SMIC mensuel', '1 487 F']], tot: '8 BAGUETTES', rnote: 'Le timbre passe à 1,00 F le 2 août.<br>',
+    colB: () => `<div style="margin-top:6mm"><span class="fig">Fig. 4 · Dans le poste</span><div class="obj" style="align-items:flex-start">${u('i-tv', 'width:24mm;height:24mm')}<div><h2>Trois chaînes, pas une de plus</h2><span>TF1, Antenne 2, FR3. On regarde L'Île aux enfants, Les Jeux de 20 heures, Des chiffres et des lettres. En décembre arrive La Petite Maison dans la prairie. Pas de télécommande : on se lève pour changer de chaîne.</span></div></div></div>`,
+    ticket: ['Cinéma · séance de 20 h 30', 'Les Dents de la mer', '≈ 9 F'],
+    cinema: `<div class="bars" style="margin-top:5mm"><div>Les Dents de la mer<i style="width:100%">6,3 millions d'entrées</i></div><div>L'Aile ou la Cuisse<i style="width:93%;background:var(--d)">5,8 millions</i></div><div>À nous les petites Anglaises !<i style="width:91%;background:var(--c)">5,7 millions</i></div></div><div class="sm" style="margin-top:1.5mm;opacity:.75">Les trois films les plus vus en France en 1976.</div>`,
+    songs: [['Claude François', 'Cette année-là'], ['ABBA', 'Dancing Queen'], ['Joe Dassin', 'Il était une fois nous deux'], ['Michel Sardou', `Je vais t'aimer`], ['Jeanette', 'Porque te vas'], ['Boney M.', 'Daddy Cool']],
+    songIcon: 'i-vinyl', songHand: '« Cette année-là » est sortie cette année-là.', colC: '',
+    lowL: ['À la maison', '1/7', 2, [['i-tel', 'Le téléphone à cadran', `Un seul par maison, dans l'entrée. Pour obtenir une ligne, on attend parfois des mois.`], ['i-vinyl', 'Le tourne-disque', '45 tours et 33 tours. La cassette existe, le Walkman pas encore.'], ['i-car', 'La petite citadine', 'La Renault 5 est partout, souvent orange ou vert pomme.'], ['i-fin', `La peur de l'été`, `Après Les Dents de la mer, on regarde l'eau autrement à la plage.`], ['i-coin', 'Le franc', `Une baguette vaut à peu près une pièce de 1 F. L'euro n'arrive qu'en 2002.`], ['i-clap', 'Le cinéma de quartier', `Une salle, un film, et l'ouvreuse qui vend des esquimaux à l'entracte.`]]],
+    lowR: ['Tes jumeaux : ils sont nés en 1976, comme toi', '7/13', 2, [['i-loto', 'Le Loto', 'Premier tirage le 19 mai.'], ['i-clock', `L'heure d'été`, 'Instaurée le 28 mars, après le choc pétrolier.'], ['i-computer', 'Apple', 'Fondée le 1er avril en Californie, dans un garage.'], ['i-concorde', 'Concorde en service', 'Paris, Dakar, Rio à deux fois la vitesse du son.'], ['i-tv', 'La cassette VHS', 'Lancée au Japon en septembre : bientôt on enregistrera la télé.'], ['i-synth', 'Oxygène', 'Le disque de synthétiseurs de Jean-Michel Jarre sort en décembre.']]],
+    stamps: [['i-sail', 'Tabarly', 'Transat 1976', '#DDE9E6'], ['i-goal', 'Les Verts', 'Glasgow · poteaux carrés', '#E3EBCF'], ['i-hurdle', 'Guy Drut', 'Montréal · 110 m haies', ''], ['i-gym', 'Comaneci', 'Le premier 10', '#F5DFC9'], ['i-concorde', 'Concorde', 'Mach 2', '#DDE9E6']],
+    later: [['Goldorak à la télé', 1978], ['le Walkman', 1979], ['le TGV', 1981], ['le Minitel', 1982], ['le CD', 1982], [`l'euro`, 2002]],
+    sources: `INSEE, CNC, IPP, presse d'époque`,
+    monthFacts: { 6: [[3, 'Björn Borg gagne son premier Wimbledon'], [17, 'Ouverture des Jeux de Montréal'], [18, 'Lucien Van Impe gagne le Tour de France'], [20, 'Viking 1 se pose sur Mars'], [28, 'Guy Drut champion olympique']] },
+    lifeFacts: [[1986, 'La comète de Halley passe'], [1998, 'La France championne du monde'], [2002, 'Les premiers euros en poche']],
+    compare: [['le franc', '', `l'euro`, ''], ['3 chaînes', 'de télévision', 'des centaines', 'et le streaming'], ['à cadran', `dans l'entrée`, 'dans la poche', 'le téléphone'], ['≈ 3 h', 'Paris–Rennes en train', '1 h 25', 'depuis 2017']],
+    pop: 41, popTxt: '4,1', photoFilter: 'sepia(.4) contrast(1.05) saturate(.85)',
+    learnT: 'Convertis les francs', learn: `<table class="conv"><tr><td>1 F</td><td>0,15 €</td></tr><tr><td>5 F</td><td>0,76 €</td></tr><tr><td>10 F</td><td>1,52 €</td></tr><tr><td>100 F</td><td>15,24 €</td></tr><tr><td>1 487 F (SMIC)</td><td>226,69 €</td></tr></table><div class="sm" style="margin-top:1.5mm">La règle : 1 € = 6,55957 F. Pour passer des francs aux euros, on divise par 6,56. Attention : c'est le taux de 2002, et un franc de 1976 achetait bien plus de choses.</div>`,
+    quiz: [['Avec 10 F, combien de baguettes à 1 F pièce ?', '10'], ['Combien de chaînes de télévision en 1976 ?', '3'], ['Sur quelle planète la sonde Viking 1 se pose-t-elle ?', 'Mars'], ['Une place de cinéma coûte 9 F et le SMIC horaire 8,58 F. Faut-il plus ou moins d\'une heure de travail ?', 'un peu plus'], ['En quelle année le TGV entre-t-il en service ?', '1981']],
+  },
+  2017: {
+    year: 2017, cls: 'y17', rows: '58mm 50mm 138mm 62mm 36mm 7mm',
+    arcs: ARCS17(''), arcs2: ARCS17('right:-30mm;top:-104mm'),
+    tagline: (m, e) => `Tout ce qui se passait sur Terre l'année où tu es arrivé${e}`,
+    events: [
+      [0, 1, 30, 'i-sail', '19 janvier', `Le Cléac'h gagne le Vendée Globe`],
+      [16.6, 1, 30, 'i-console', '3 mars', 'Une console qui se joue partout'],
+      [41.6, 1, 30, 'i-capsule', '2 juin', `Thomas Pesquet revient de l'espace`],
+      [58.3, 1, 28, 'i-eclipse', '21 août', 'Éclipse totale aux États-Unis'],
+      [70.5, 1, 28, 'i-saturn', '15 septembre', 'La sonde Cassini plonge dans Saturne'],
+      [84, 1, 30, 'i-dome', '11 novembre', 'Le Louvre Abu Dhabi ouvre'],
+      [8.3, 0, 30, '', '22 février', `Sept planètes découvertes d'un coup`],
+      [33.3, 0, 28, '', '7 mai', 'Un président de 39 ans'],
+      [50, 0, 27, '', '2 juillet', 'Paris–Rennes en 1 h 25'],
+      [61.5, 0, 27, '', '3 août', 'Neymar au PSG : 222 millions'],
+      [73, 0, 30, '', '13 septembre', 'Paris aura les Jeux de 2024'],
+      [88, 0, 32, '', '17 décembre', 'Gabart : le tour du monde en 42 jours']],
+    news: { mast: 'La Gazette de 2017', h: `Retour de l'espace`, pic: 'i-capsule',
+      p: `Le 2 juin, l'astronaute français Thomas Pesquet retrouve la Terre après 196 jours dans la Station spatiale internationale. Là-haut, il est sorti deux fois dans le vide, a mené des dizaines d'expériences et a même joué du saxophone.`,
+      cols: [[`Sept planètes d'un coup`, `22 février : des astronomes annoncent sept planètes de la taille de la Terre autour d'une petite étoile, TRAPPIST-1.`],
+        ['Paris aura les Jeux', `13 septembre : c'est officiel, les Jeux olympiques de 2024 auront lieu à Paris. Tu avais 6 ou 7 ans quand ils ont eu lieu.`],
+        ['Adieu, Cassini', `15 septembre : après treize ans autour de Saturne, la sonde plonge dans la planète.`]] },
+    newsHand: (m, e) => (m !== '' && m <= 4) ? `Pendant que tu apprenais à tenir ta tête, un Français flottait à 400 km au-dessus de toi.` : `Ton année : celle où un Français est revenu de l'espace avec son saxophone.`,
+    receipt: [['Baguette', '0,87 €'], ['Place de cinéma (moyenne)', '6,59 €'], [`Litre d'essence`, '≈ 1,38 €'], ['Timbre vert', '0,73 €'], ['La console de mars', '≈ 300 €']],
+    smic: [['SMIC horaire', '9,76 €']], tot: '11 BAGUETTES', rnote: '',
+    colB: P => { const bag = (n, f) => `<svg viewBox="0 0 220 14" style="width:100%;height:5.5mm"><g fill="var(--${f})" stroke="var(--ink)" stroke-width="1">${Array.from({ length: n }, (_, i) => `<rect x="${(2 + i * 19.6).toFixed(1)}" y="2" width="16" height="10" rx="5"/>`).join('')}</g></svg>`;
+      return `<div style="margin-top:6mm"><span class="fig">Fig. 4 · Une heure de travail, en baguettes</span><div class="sm" style="font-size:8pt"><b>2017, ton année : 11</b></div>${bag(11, 'b')}<div class="sm" style="font-size:8pt;margin-top:1mm"><b>1976${P.ref76 ? ', ' + esc(P.ref76) : ''} : 8</b></div>${bag(8, 'e')}<span class="hand" style="margin-top:1.5mm">Le pain coûte moins d'efforts qu'en 1976.</span><div class="sm" style="margin-top:2mm">En 1976, tout se payait en francs : la baguette valait à peu près une pièce de 1 F.</div></div>`; },
+    ticket: ['Cinéma · séance du mercredi', 'Coco', 'sortie le 29 novembre'],
+    cinema: `<div style="display:flex;align-items:flex-end;gap:1.5mm;margin-top:5mm;text-align:center;font-size:7pt;line-height:1.15"><div style="flex:1">Star Wars : Les Derniers Jedi<div style="height:11mm;background:var(--d);color:#fff;font:800 13pt/11mm Outfit;margin-top:1mm;border-radius:1mm 1mm 0 0">2</div></div><div style="flex:1">Moi, moche et méchant 3<br><b>5,6 millions</b><div style="height:17mm;background:var(--a);color:#fff;font:800 15pt/17mm Outfit;margin-top:1mm;border-radius:1mm 1mm 0 0">1</div></div><div style="flex:1">Raid dingue<br><b>4,6 millions</b><div style="height:7mm;background:var(--c);color:#fff;font:800 11pt/7mm Outfit;margin-top:1mm;border-radius:1mm 1mm 0 0">3</div></div></div><div class="sm" style="margin-top:1.5mm;opacity:.75">Le podium des films les plus vus en France en 2017.</div>`,
+    songs: [['Luis Fonsi', 'Despacito'], ['Ed Sheeran', 'Shape of You'], ['J Balvin, Willy William', 'Mi Gente'], ['Bigflo & Oli', 'Dommage'], ['Orelsan', 'Basique'], ['Vianney', `Je m'en vais`]],
+    songIcon: 'i-phone', songHand: '',
+    colC: `<div class="card" style="margin-top:5mm;display:flex;gap:3mm;align-items:center;transform:rotate(1deg)">${u('i-eclipse', 'width:17mm;height:17mm;flex:none')}<div class="sm"><b>21 août : le Soleil disparaît.</b> La Lune le cache au-dessus des États-Unis. Des millions de gens lèvent la tête avec des lunettes en carton.</div></div>`,
+    lowL: ['Dans la cour de récré', '1/6', 1, [['i-spinner', 'Le hand spinner', `Au printemps, la toupie à trois branches envahit les cours. Beaucoup d'écoles finissent par l'interdire.`], ['i-console', 'La console deux-en-un', `Elle se branche sur la télé et s'emporte dans le sac.`], ['i-phone', 'Fortnite Battle Royale', 'Sorti le 26 septembre 2017. Il a exactement ton âge.']]],
+    lowR: ['Tes jumeaux : ils sont nés en 2017, comme toi', '6/13', 2, [['i-train', 'Le TGV Paris–Rennes', '1 h 25 depuis le 2 juillet. La Bretagne se rapproche.'], ['i-dome', 'Le Louvre Abu Dhabi', `Un musée sous un dôme d'étoiles, à environ 140 km de Dubaï.`], ['i-torch', 'Paris 2024', `Les Jeux sont attribués à Paris l'année de ta naissance.`], ['i-planets', 'Sept nouvelles planètes', 'Le système TRAPPIST-1, à 40 années-lumière.']]],
+    stamps: [['i-sail', `Le Cléac'h`, 'Vendée Globe · 74 jours', ''], ['i-globe', 'Gabart', 'Tour du monde · 42 jours', '#FFE9C4'], ['i-ball', 'Neymar', `222 millions d'euros`, '#FFE0DC'], ['i-hurdle', 'Handball', 'Bleus et Bleues champions du monde', ''], ['i-capsule', 'Pesquet', '196 jours en orbite', '#FFE9C4']],
+    later: [['la 5G en France', 2020], ['ChatGPT', 2022], ['les Jeux de Paris', 2024]],
+    sources: 'INSEE, CNC, presse',
+    monthFacts: {}, lifeFacts: [[2024, 'Les Jeux à Paris']],
+    compare: [], pop: 75, popTxt: '7,5', photoFilter: 'none',
+    learnT: 'Les grandes distances de ton année', learn: `<table class="conv"><tr><td>Paris → Rennes en TGV</td><td>1 h 25</td></tr><tr><td>La Station spatiale</td><td>400 km</td></tr><tr><td>La Lune</td><td>384 000 km</td></tr><tr><td>Saturne (au Soleil)</td><td>1,4 milliard de km</td></tr><tr><td>TRAPPIST-1</td><td>40 années-lumière</td></tr></table><div class="sm" style="margin-top:1.5mm">Une année-lumière, c'est la distance que la lumière parcourt en un an : environ 9 500 milliards de kilomètres.</div>`,
+    quiz: [[`Combien de jours Thomas Pesquet a-t-il passés dans l'espace ?`, '196'], ['Avec 5 €, combien de baguettes à 0,87 € ?', '5, et il reste 65 centimes'], ['Combien de planètes autour de TRAPPIST-1 ?', '7'], ['Paris–Rennes en 1 h 25 : combien de minutes ?', '85'], ['Combien de jours a duré le tour du monde de François Gabart ?', '42']],
+  },
+};
+
+// ---------- exemples (uniquement les faits donnés par la famille) ----------
+const PRESETS = {
+  mickael: { prenom: 'Mickaël', annee: 1976, mois: 6, jour: '', heure: '', lieu: '', genre: 'm',
+    tribu: [{ nom: 'Mickaël', detail: '1976', annee: '', icone: 'photo' }, { nom: 'Darya', detail: 'ton épouse', annee: '', icone: 'photo' }, { nom: 'Louise', detail: 'née en 2014 · au piano', annee: 2014, icone: 'i-piano' }, { nom: 'Raphaël', detail: 'né en 2017 · à la batterie', annee: 2017, icone: 'i-drums' }],
+    moi: 0, accueil: '', jalons: `2014 | Naissance de Louise\n2017 | Raphaël, et le départ pour Dubaï`,
+    lieuA: 'Bretagne', lieuB: 'Dubaï', trajet: 'PAR → DXB', anneeDepart: '2017', passagers: 'Mickaël, Darya, Louise, Raphaël', carteInfo: 'PLUS DE 5 000 KM · 7 H DE VOL', carteNote: `En 1976, les Émirats arabes unis n'ont que 5 ans.`,
+    caps: ['Moi, 1976', 'Chez nous', 'Nous quatre, ' + THIS], souvenir: '', anecdote: '', clin: '', ref76: '',
+    messages: [{ de: 'Darya', t: '' }, { de: 'Louise', t: '' }, { de: 'Raphaël', t: '' }] },
+  raphael: { prenom: 'Raphaël', annee: 2017, mois: '', jour: '', heure: '', lieu: '', genre: 'm',
+    tribu: [{ nom: 'Papa', detail: 'Mickaël', annee: '', icone: 'photo' }, { nom: 'Maman', detail: 'Darya', annee: '', icone: 'photo' }, { nom: 'Louise', detail: '2014 · piano', annee: 2014, icone: 'i-piano' }, { nom: 'Toi', detail: '2017 · batterie', annee: '', icone: 'i-drums' }],
+    moi: 3, accueil: `Papa : Mickaël · Maman : Darya. Ta grande sœur Louise, née en 2014, a fêté ses 3 ans l'année de ton arrivée.`, jalons: `2017 | La famille s'installe à Dubaï`,
+    lieuA: 'Bretagne', lieuB: 'Dubaï', trajet: 'PAR → DXB', anneeDepart: '2017', passagers: 'Papa, Maman, Louise (3 ans), toi (bébé)', carteInfo: 'PLUS DE 5 000 KM · 7 H DE VOL', carteNote: `Midi en Bretagne, c'est 14 h à Dubaï l'été et 15 h l'hiver.`,
+    caps: ['Moi, tout neuf', 'Louise, 3 ans, et moi', `Moi, aujourd'hui`], souvenir: '', anecdote: '', clin: `Deux marins bretons sur les timbres : c'est ton côté Bretagne.`, ref76: `l'année de Papa`,
+    messages: [{ de: 'Papa', t: '' }, { de: 'Maman', t: '' }, { de: 'Louise', t: '' }] },
+  vide: { prenom: '', annee: 1976, mois: '', jour: '', heure: '', lieu: '', genre: 'm',
+    tribu: [0, 1, 2, 3].map(() => ({ nom: '', detail: '', annee: '', icone: 'photo' })), moi: 0, accueil: '', jalons: '',
+    lieuA: '', lieuB: '', trajet: '', anneeDepart: '', passagers: '', carteInfo: '', carteNote: '', caps: ['', '', ''], souvenir: '', anecdote: '', clin: '', ref76: '',
+    messages: [{ de: '', t: '' }, { de: '', t: '' }, { de: '', t: '' }] },
+};
+
+// ---------- moteur de personnalisation : calculs purs ----------
+function facts(P) {
+  const Y = DATA[P.annee], age = THIS - Y.year, m = P.mois === '' ? '' : +P.mois, e = P.genre === 'f' ? 'e' : '';
+  const ini = (P.prenom || '?').trim().charAt(0).toUpperCase() || '?';
+  const full = m !== '' && P.jour ? new Date(Y.year, m, +P.jour) : null;
+  const date = full ? `${+P.jour === 1 ? '1er' : +P.jour} ${MOIS[m]} ${Y.year}` : m !== '' ? `${MOIS[m]} ${Y.year}` : `${Y.year}`;
+  const days = full ? Math.floor((NOW - full) / 864e5) : null;
+  const roman = (n => { const t = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of t) while (n >= v) { s += r; n -= v; } return s; })(Y.year);
+  const fac = (n => { const f = []; for (let d = 2; d * d <= n; d++) while (n % d === 0) { f.push(d); n /= d; } if (n > 1) f.push(n); return f; })(Y.year);
+  return { Y, age, m, e, ini, full, date, days, roman, fac, bin: Y.year.toString(2), num: `${m === '' ? '' : String(m + 1).padStart(2, '0') + '-'}${Y.year}-${ini}` };
+}
+
+// ---------- modules partagés ----------
+function frise(Y, F, n) {
+  const months = MABR.map((x, i) => i === F.m ? `<span style="background:var(--a);color:#fff;font-weight:500">${x} · toi !</span>` : `<span>${x}</span>`).join('');
+  const ev = Y.events.map(v => `<div class="ev" style="left:${v[0]}%;top:${v[1] ? 0 : '28.5mm'};width:${v[2]}mm">${v[3] ? u(v[3]) : ''}<b>${v[4]}</b>${v[5]}</div>`).join('');
+  return `<div class="frise mod"><span class="fig">Fig. ${n} · L'année en douze mois${F.m === '' ? ` <span style="color:var(--ink);opacity:.6">· indique ton mois de naissance pour y poser la pastille « toi »</span>` : ''}</span><div style="position:relative;height:45mm"><div class="months" style="position:absolute;left:0;right:0;top:22mm;margin:0">${months}</div>${ev}</div></div>`;
+}
+const receipt = (Y, F) => `<div class="receipt" style="margin:0 6mm"><div class="t">SUPÉRETTE DE L'ANNÉE<br>★ ${Y.year} ★</div>${Y.receipt.map(r => `<div class="r"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${Y.smic.map((r, i) => `<div class="r${i ? '' : ' tot'}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}<div class="r tot"><span>1 H DE SMIC =</span><span>${Y.tot}</span></div><div class="n">${Y.rnote}Ticket n° ${esc(F.num)} · Merci de ta naissance</div></div>`;
+const ticket = (Y, F) => `<div class="tk"><div class="l">${Y.ticket[0]}<b>${Y.ticket[1]}</b>Rang ${esc(F.ini)} · Place ${F.age} · ${Y.ticket[2]}</div><div class="rr">N° ${esc(F.num)}</div></div>`;
+const songs = Y => `<div class="disc">${u(Y.songIcon, Y.songIcon === 'i-phone' ? 'width:22mm;height:22mm' : '')}<ol>${Y.songs.map(s => `<li><b>${s[0]}</b>, ${s[1]}</li>`).join('')}</ol></div>`;
+const stamps = Y => `<div class="stamps">${Y.stamps.map(s => `<div class="stamp"><div${s[3] ? ` style="--bg:${s[3]}"` : ''}>${u(s[0])}<b>${s[1]}</b><i>${s[2]}</i></div></div>`).join('')}</div>`;
+function later(Y, P) {
+  const fam = P.tribu.filter((t, i) => t.nom && +t.annee > Y.year && i !== +P.moi).map(t => [esc(t.nom), +t.annee]);
+  const all = [...Y.later, ...fam, [`tes ${Math.ceil((F_age(Y) + 1) / 10) * 10} ans`, Y.year + Math.ceil((F_age(Y) + 1) / 10) * 10]].sort((a, b) => a[1] - b[1]);
+  return `<div class="later">${all.map(l => `<span>${l[0]}<b>${l[1]}</b></span>`).join('')}</div>`;
+}
+const F_age = Y => THIS - Y.year;
+const foot = (P, txt, n) => `<div class="foot"><span>Almanach composé pour ${esc(P.prenom) || '…'} · exemplaire unique</span><span>${txt}</span><span>${n}</span></div>`;
+
+// ---------- gabarit 1 : le monde ----------
+function world(P) {
+  const F = facts(P), Y = F.Y;
+  const grid = (t, span, cols, o, n, tint) => `<div class="mod${tint ? ' tint' : ''}" style="grid-column:${span}${tint ? '' : ';padding-top:1mm'}"><span class="fig">Fig. ${n} · ${t}</span><div class="objs" style="grid-template-columns:repeat(${cols},1fr);align-content:start${cols === 1 ? ';gap:2mm' : ''}">${o.map(obj).join('')}</div></div>`;
+  return `<section class="sheet ${Y.cls}" data-w="300" data-h="400" style="grid-template-rows:${Y.rows}">
+  <div class="head mod">${Y.arcs}<div class="yr">${Y.year}</div><div class="who"><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${Y.tagline(F.m, F.e)}</em></div>
+  <div class="badge"><svg viewBox="0 0 100 100" width="100%" height="100%"><use href="#i-burst"/></svg><div>Édition unique<b>${F.age} ans</b>${F.m === '' ? 'en ' + THIS : MOIS[F.m] + ' ' + THIS}</div></div></div>
+  ${frise(Y, F, 1)}
+  <div class="mod" style="grid-column:1/5"><span class="fig">Fig. 2 · La une réinventée</span><div class="news"><div class="mast">${Y.news.mast}</div><div class="dl"><span>Édition ${F.m === '' ? 'spéciale' : 'de ' + MOIS[F.m] + ' ' + Y.year}</span><span>Tirage : 1 exemplaire</span></div><h3>${Y.news.h}</h3><svg class="pic" viewBox="0 0 100 100"><use href="#${Y.news.pic}"/></svg><p>${Y.news.p}</p><div class="cols">${Y.news.cols.map(c => `<div><h4>${c[0]}</h4><p>${c[1]}</p></div>`).join('')}</div></div>
+  <div style="margin-top:5mm"><span class="hand" style="font-size:14pt">${Y.newsHand(F.m, F.e)}</span></div></div>
+  <div class="mod" style="grid-column:5/9"><span class="fig">Fig. 3 · Dans le porte-monnaie</span>${receipt(Y, F)}${Y.colB(P)}</div>
+  <div class="mod" style="grid-column:9/13"><span class="fig">Fig. 5 · Au cinéma</span>${ticket(Y, F)}${Y.cinema}<div style="margin-top:6mm"><span class="fig">Fig. 6 · La bande-son</span>${songs(Y)}${Y.songHand ? `<span class="hand" style="margin-top:2.5mm">${Y.songHand}</span>` : ''}</div>${Y.colC}</div>
+  ${grid(Y.lowL[0], Y.lowL[1], Y.lowL[2], Y.lowL[3], 7, true)}${grid(Y.lowR[0], Y.lowR[1], Y.lowR[2], Y.lowR[3], 8, false)}
+  <div class="mod" style="grid-column:1/8"><span class="fig">Fig. 9 · Les exploits, en timbres</span>${stamps(Y)}</div>
+  <div class="mod" style="grid-column:8/13"><span class="fig">Fig. 10 · Pas encore là en ${Y.year}</span>${later(Y, P)}${P.clin ? `<span class="hand" style="margin-top:2.5mm">${esc(P.clin)}</span>` : ''}</div>
+  ${foot(P, `≈ : ordre de grandeur · sources : ${Y.sources}`, 'Le monde')}</section>`;
+}
+
+// ---------- gabarit 2 : la petite histoire ----------
+const slotPhoto = (i, lab, sz) => PHOTOS[i] ? `<img class="ph" src="${PHOTOS[i]}" alt="" style="filter:var(--pf)">` : `<div class="slot"><div>${u('i-cam', `width:${sz}mm;height:${sz}mm;margin:0 auto 2mm`)}Photo ${i + 1}<br>${lab}</div></div>`;
+function family(P) {
+  const F = facts(P), Y = F.Y, q = (v, alt) => v ? `<dd>${esc(v)}</dd>` : `<dd class="q">${alt || 'à compléter'}</dd>`;
+  const mf = F.m !== '' && Y.monthFacts[F.m];
+  const span = THIS - Y.year, pos = y => ((y - Y.year) / span * 100).toFixed(1);
+  const ticks = []; for (let y = Y.year; y <= THIS; y += span > 20 ? 10 : 1) ticks.push(y); if (ticks[ticks.length - 1] !== THIS) ticks.push(THIS);
+  const user = String(P.jalons || '').split('\n').map(l => l.split('|')).filter(a => a.length > 1 && +a[0] >= Y.year && +a[0] <= THIS).map(a => [+a[0].trim(), esc(a.slice(1).join('|').trim()), 1]);
+  const marks = [[Y.year, `Tu arrives${F.m === '' ? '' : ', en ' + MOIS[F.m]}`, 2], ...Y.lifeFacts.filter(f => f[0] < THIS), ...user, [THIS, `${F.m === '' ? 'en ' + THIS : MOIS[F.m] + ' ' + THIS}`, 3]].sort((a, b) => a[0] - b[0] || (a[2] || 0) - (b[2] || 0));
+  const life = marks.map((k, i) => `<div class="mk ${i % 2 ? 'b' : 't'}" style="left:${pos(k[0])}%"><b>${k[2] === 3 ? F.age + ' ans' : k[0]}</b>${k[1]}</div>`).join('');
+  const mem = i => { const t = P.tribu[i] || {}; if (!t.nom) return `<div><div class="slot" style="width:18mm;height:18mm;border-radius:50%;margin:0 auto 1mm">à ajouter</div></div>`; const me = i === +P.moi, s = me ? 23 : 19;
+    const pic = t.icone === 'photo' ? `<div class="${PHOTOS['t' + i] ? '' : 'slot'}" style="width:${s}mm;height:${s}mm;border-radius:50%;margin:0 auto 1mm;overflow:hidden">${PHOTOS['t' + i] ? `<img class="ph" src="${PHOTOS['t' + i]}" alt="">` : 'photo'}</div>` : u(t.icone);
+    return `<div${me ? ' class="me"' : ''}>${pic}<b>${esc(t.nom)}</b>${esc(t.detail)}</div>`; };
+  const hasMap = P.lieuA && P.lieuB;
+  const map = hasMap ? `<svg viewBox="0 0 220 92" style="width:100%;height:47mm"><rect width="220" height="92" rx="6" fill="var(--e)"/><path d="M30 54 Q110 -30 190 50" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round"/><g transform="translate(96 5) scale(.28)"><use href="#i-plane"/></g><g transform="translate(10 46) scale(.36)"><use href="#i-light"/></g><g transform="translate(174 44) scale(.36)"><use href="#i-tower"/></g><text x="12" y="89" font-family="Fraunces" font-weight="900" font-size="8" fill="var(--ink)">${esc(P.lieuA)}</text><text x="208" y="89" font-family="Fraunces" font-weight="900" font-size="8" fill="var(--ink)" text-anchor="end">${esc(P.lieuB)}</text><text x="110" y="42" font-family="DM Mono" font-size="4.6" fill="var(--ink)" text-anchor="middle">${esc(P.carteInfo)}</text>${wrapSvg(P.carteNote, 36).map((l, i) => `<text x="110" y="${55 + i * 10}" font-family="Caveat" font-weight="700" font-size="9" fill="var(--a)" text-anchor="middle">${esc(l)}</text>`).join('')}</svg>
+    ${P.trajet ? `<div class="pass" style="margin:3mm 4mm 0 8mm;position:relative"><div class="m"><small>Carte d'embarquement · le grand départ</small><div class="rt">${esc(P.trajet.split('→')[0] || '')} <svg viewBox="0 0 100 40"><g transform="translate(0 -2)"><use href="#i-plane"/></g></svg> ${esc(P.trajet.split('→')[1] || '')}</div><div class="g"><div><small>Année</small><b>${esc(P.anneeDepart)}</b></div><div><small>Passagers</small><b>${esc(P.passagers)}</b></div><div><small>Siège</small><b>${F.age} ${esc(F.ini)}</b></div></div></div><div class="s"><small>Vol</small><b style="font:800 12pt var(--disp)">${esc(F.ini)}T ${Y.year}</b><div class="bc"></div></div></div>` : ''}`
+    : `<div class="slot" style="height:70mm">Deux lieux qui comptent dans ta vie :<br>indique-les pour dessiner la carte</div>`;
+  const cmp = [['0 an', 'toi', `${F.age} ans`, `et ${F.age} tours de Soleil`], ...Y.compare, ...(F.days ? [['0 jour', 'sur Terre', `${fr(F.days)} jours`, `au ${NOW.toLocaleDateString('fr-FR')}`]] : [])];
+  const pc = (i, ic) => { const g = P.messages[i] || {}; return `<div class="pcx" style="transform:rotate(${[-1.5, 1, -.8][i]}deg)"><div class="tx${g.t ? '' : ' ph0'}">${g.t ? esc(g.t) : `Le message de ${esc(g.de) || 'ton proche'} s'écrit ici…`}${g.de ? `\n<span style="display:block;text-align:right;padding-right:3mm">${esc(g.de)}</span>` : ''}</div><div class="st">${u(ic)}</div></div>`; };
+  return `<section class="sheet ${Y.cls}" data-w="300" data-h="400" style="grid-template-rows:46mm 108mm 44mm 104mm 42mm 7mm;--pf:${Y.photoFilter}">
+  <div class="head mod">${Y.arcs2}<div class="yr" style="font-size:118pt">${F.age}</div><div class="who"><small>La petite histoire de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${Y.year} → ${THIS} : ${F.age} tours de Soleil</em></div></div>
+  <div class="mod" style="grid-column:1/5"><span class="fig">Fig. 1 · Fiche d'arrivée</span><div class="idc"><div class="top"><span>Bienvenue sur Terre</span><span>N° ${esc(F.num)}</span></div><dl><dt>Prénom</dt>${q(P.prenom)}<dt>Né${F.e} ${F.full ? 'le' : 'en'}</dt><dd>${F.date}</dd>${F.full ? `<dt>Un</dt><dd>${JOURS[F.full.getDay()]}</dd>` : `<dt>Le jour</dt><dd class="q">à compléter</dd>`}<dt>À l'heure</dt>${q(P.heure)}<dt>Dans la ville de</dt>${q(P.lieu)}</dl></div>
+  <div class="tint" style="margin-top:4mm;padding:3mm 3.5mm">${mf ? `<span class="fig">Ton mois de ${MOIS[F.m]} ${Y.year}</span><div class="sm">${mf.map(f => `<b${+P.jour === f[0] ? ' style="color:var(--a)"' : ''}>${f[0]}</b> · ${f[1]}`).join('<br>')}</div>` : `<span class="fig">Ton comité d'accueil</span><div class="sm" style="font-size:8pt">${P.accueil ? esc(P.accueil) : P.tribu.filter((t, i) => t.nom && i !== +P.moi).map(t => `<b>${esc(t.nom)}</b>${t.detail ? ' (' + esc(t.detail) + ')' : ''}`).join(' · ') || 'Les prénoms de la famille apparaissent ici.'}</div>`}</div></div>
+  <div class="mod" style="grid-column:5/13"><span class="fig">Fig. 2 · L'album</span><div style="position:relative;height:100mm">
+    <div class="pola" style="position:absolute;left:2mm;top:3mm;width:64mm;height:78mm;transform:rotate(-3deg)"><i class="tape"></i>${slotPhoto(0, 'bébé, ' + Y.year, 12)}<u>${esc(P.caps[0])}</u></div>
+    <div class="pola" style="position:absolute;left:68mm;top:0;width:56mm;height:58mm;transform:rotate(2.5deg)"><i class="tape"></i>${slotPhoto(1, 'un lieu, un proche', 10)}<u>${esc(P.caps[1])}</u></div>
+    <div class="pola" style="position:absolute;right:2mm;top:8mm;width:56mm;height:64mm;transform:rotate(-1.5deg)"><i class="tape"></i>${slotPhoto(2, `aujourd'hui`, 10)}<u>${esc(P.caps[2])}</u></div>
+    <div style="position:absolute;left:70mm;top:66mm;width:52mm"><span class="hand" style="font-size:14pt;${P.souvenir ? '' : 'opacity:.55'}">${P.souvenir ? esc(P.souvenir) : 'Un souvenir de famille, en une phrase, s\'écrit ici.'}</span></div>
+    <div class="card" style="position:absolute;right:0;bottom:0;width:60mm;padding:2.5mm 3mm;transform:rotate(1.5deg)"><span class="fig">Anecdote authentique</span><div class="sm"${P.anecdote ? '' : ' style="opacity:.55"'}>${P.anecdote ? esc(P.anecdote) : 'Trois lignes racontées par un proche.'}</div></div></div></div>
+  <div class="mod" style="grid-column:1/-1"><span class="fig">Fig. 3 · Ta vie sur une règle</span><div style="margin:0 17mm"><div class="life"><div class="ax"></div>${ticks.map(y => `<div class="tick" style="left:${pos(y)}%">${y}</div>`).join('')}${life}</div></div></div>
+  <div class="mod" style="grid-column:1/6"><span class="fig">Fig. 4 · Deux ports d'attache</span>${map}</div>
+  <div class="mod" style="grid-column:6/9"><span class="fig">Fig. 5 · La tribu</span><div class="tribe" style="margin-top:2mm">${mem(0)}${mem(1)}</div><svg viewBox="0 0 100 14" style="width:100%;height:7mm"><path d="M30 0 V7 H70 V0 M50 7 V14 M26 14 H74" fill="none" stroke="var(--ink)" stroke-width=".8"/></svg><div class="tribe">${mem(2)}${mem(3)}</div></div>
+  <div class="mod" style="grid-column:9/13"><span class="fig">Fig. 6 · Depuis que tu es là</span><div class="cmp"><div class="h">${Y.year}</div><div></div><div class="h" style="text-align:left">${THIS}</div>${cmp.map(c => `<div><b>${c[0]}</b>${c[1]}</div><div class="ar">→</div><div><b>${c[2]}</b>${c[3]}</div>`).join('')}</div>
+    <div style="margin-top:3.5mm"><div class="sm"><b>Habitants sur Terre :</b> ${Y.popTxt} milliards à ta naissance, 8,2 aujourd'hui. Un point = 100 millions ; en couleur vive, ceux arrivés après toi.</div><div class="dots" style="margin-top:1.5mm">${'<i></i>'.repeat(Y.pop)}${'<i class="n"></i>'.repeat(82 - Y.pop)}</div></div></div>
+  <div class="mod" style="grid-column:1/-1"><span class="fig">Fig. 7 · Le courrier des proches</span><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;align-items:start">${pc(0, 'i-sun')}${pc(1, 'i-piano')}${pc(2, 'i-drums')}</div></div>
+  ${foot(P, 'Contenu familial fourni par la famille · rien n\'est inventé', 'La petite histoire')}</section>`;
+}
+function wrapSvg(t, n) { const w = String(t || '').split(' '), out = []; let l = ''; for (const x of w) { if ((l + ' ' + x).trim().length > n) { out.push(l); l = x; } else l = (l + ' ' + x).trim(); } if (l) out.push(l); return out.slice(0, 2); }
+
+// ---------- gabarit 3 : édition petit coin (à lire un peu chaque jour) ----------
+function coin(P, land) {
+  const F = facts(P), Y = F.Y, W = land ? 400 : 300, H = land ? 300 : 400, cols = land ? 5 : 3;
+  const km = (F.age * 0.94).toFixed(1).replace('.', ',');
+  const find = [`Le numéro du ticket de caisse : c'est ${F.m === '' ? 'ton année' : 'ton mois et ton année'}, suivi${F.m === '' ? 'e' : 's'} de ton initiale.`, `Ta place de cinéma : rang ${esc(F.ini)} comme ton prénom, place ${F.age} comme ton âge.`, `Combien de voiliers ou d'engins volants sur la planche ?`, `Quel timbre montre le plus petit exploit en jours ?`, `Quelle invention de la liste « pas encore là » est la plus proche de ta naissance ?`];
+  const fam = P.tribu.filter(t => t.nom);
+  const cards = [
+    `<span class="fig">Ton année en chiffres</span><div class="nums"><b>${F.roman}</b><span>${Y.year} en chiffres romains</span><b>${F.fac.length === 1 ? 'premier' : F.fac.join(' × ')}</b><span>${F.fac.length === 1 ? `${Y.year} est un nombre premier : on ne peut le diviser que par 1 et par lui-même` : `${Y.year} décomposé en facteurs premiers`}</span><b class="mono">${F.bin}</b><span>${Y.year} en binaire, la langue des ordinateurs</span><b>${F.age}</b><span>tours de Soleil, soit environ ${km} milliards de km parcourus dans l'espace</span>${F.full ? `<b>${JOURS[F.full.getDay()]}</b><span>le jour de ta naissance</span><b>${fr(F.days)}</b><span>jours sur Terre au ${NOW.toLocaleDateString('fr-FR')}</span>` : ''}</div>`,
+    `<span class="fig">Dans le porte-monnaie</span>${receipt(Y, F)}`,
+    `<span class="fig">Le quiz du petit coin</span><ol class="quiz">${Y.quiz.map(x => `<li>${x[0]}</li>`).join('')}</ol><div class="ans">Réponses : ${Y.quiz.map((x, i) => `${i + 1}. ${x[1]}`).join(' · ')}</div>`,
+    `<span class="fig">${Y.learnT}</span>${Y.learn}`,
+    `<span class="fig">Le sais-tu ?</span><div class="objs">${[[Y.news.pic, Y.news.h, Y.news.p], ...Y.news.cols.map((c, i) => [['i-globe', 'i-torch', 'i-saturn', 'i-mars', 'i-gym', 'i-sail'][Y.year === 1976 ? i + 3 : i], c[0], c[1]])].map(obj).join('')}</div>`,
+    `<span class="fig">Au cinéma</span>${ticket(Y, F)}${Y.cinema}`,
+    `<span class="fig">${Y.lowR[0]}</span><div class="objs">${Y.lowR[3].map(obj).join('')}</div>`,
+    `<span class="fig">${Y.lowL[0]}</span><div class="objs">${Y.lowL[3].map(obj).join('')}</div>`,
+    `<span class="fig">La bande-son</span>${songs(Y)}`,
+    `<span class="fig">Les exploits, en timbres</span>${stamps(Y)}`,
+    `<span class="fig">Pas encore là en ${Y.year}</span>${later(Y, P)}`,
+    `<span class="fig">Cherche et trouve</span><ul class="find">${find.map(x => `<li>${x}</li>`).join('')}</ul>`,
+    ...(P.lieuA && P.lieuB ? [`<span class="fig">Tes deux ports d'attache</span><div class="obj">${u('i-light')}<div><b>${esc(P.lieuA)} ↔ ${esc(P.lieuB)}</b><span>${esc(P.carteNote)}${P.carteInfo ? ' (' + esc(P.carteInfo).toLowerCase() + ')' : ''}</span></div></div>`] : []),
+    ...(fam.length ? [`<span class="fig">La tribu</span><div class="later">${fam.map(t => `<span>${esc(t.nom)}${t.detail ? `<b>${esc(t.detail)}</b>` : ''}</span>`).join('')}</div>${P.clin ? `<span class="hand" style="margin-top:2mm">${esc(P.clin)}</span>` : ''}`] : []),
+  ];
+  return `<section class="sheet coin ${land ? 'land ' : ''}${Y.cls}" data-w="${W}" data-h="${H}">
+  <div class="chead"><div class="yr">${Y.year}</div><div><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${F.age} ans en ${THIS} · né${F.e} ${F.full ? 'le' : 'en'} ${F.date}</em></div><div class="tag">Édition petit coin<br>à lire un peu chaque jour</div></div>
+  ${frise(Y, F, 1)}
+  <div class="cbody" data-cols="${cols}" data-w="${W - 20}" data-h="${H - 94 - 15}">${cards.map(c => `<div class="cc">${c}</div>`).join('')}</div>
+  ${foot(P, `≈ : ordre de grandeur · sources : ${Y.sources}`, 'Petit coin')}</section>`;
+}
+// Ajustement automatique : la plus grande échelle pour laquelle tout tient dans la planche.
+function fitCoin(root) {
+  const b = root.querySelector('.cbody'); if (!b) return;
+  const W = +b.dataset.w, H = +b.dataset.h, n = +b.dataset.cols; let k = 1.3;
+  for (; k > .62; k -= .02) {
+    b.style.cssText = `width:${W / k}mm;height:${H / k}mm;column-count:${n};transform:scale(${k})`;
+    if (b.scrollWidth <= b.clientWidth + 2 && b.scrollHeight <= b.clientHeight + 2) break;
+  }
+  return k;
+}
+
+// ===================== interface =====================
+const TPL = { monde: ['Le monde', P => world(P)], histoire: ['La petite histoire', P => family(P)], coinL: ['Petit coin · paysage', P => coin(P, true)], coinP: ['Petit coin · portrait', P => coin(P, false)] };
+let S = { tpl: 'coinL', P: JSON.parse(JSON.stringify(PRESETS.raphael)) };
+const PHOTOS = {};
+const $ = s => document.querySelector(s);
+const ICONS = [['photo', 'Photo'], ['i-piano', 'Piano'], ['i-drums', 'Batterie'], ['i-sail', 'Voilier'], ['i-ball', 'Ballon'], ['i-face', 'Visage'], ['i-baby', 'Bébé'], ['i-cake', 'Gâteau']];
+
+function form() {
+  const P = S.P, v = k => esc(P[k]), opt = (val, lab, cur) => `<option value="${val}"${String(cur) === String(val) ? ' selected' : ''}>${lab}</option>`;
+  $('#form').innerHTML = `
+  <fieldset><legend>Pour qui</legend>
+    <div class="row r2"><div><label for="f-prenom">Prénom</label><input id="f-prenom" data-k="prenom" value="${v('prenom')}" autocomplete="off"></div>
+    <div><label for="f-annee">Année de naissance</label><select id="f-annee" data-k="annee" data-n="1">${Object.keys(DATA).map(y => opt(y, y, P.annee)).join('')}</select></div></div>
+    <div class="row r3"><div><label for="f-jour">Jour</label><input id="f-jour" data-k="jour" inputmode="numeric" value="${v('jour')}" placeholder="12"></div>
+    <div><label for="f-mois">Mois</label><select id="f-mois" data-k="mois"><option value="">?</option>${MOIS.map((m, i) => opt(i, m, P.mois)).join('')}</select></div>
+    <div><label for="f-genre">Accord</label><select id="f-genre" data-k="genre">${opt('m', 'né', P.genre)}${opt('f', 'née', P.genre)}</select></div></div>
+    <div class="row r2"><div><label for="f-heure">Heure</label><input id="f-heure" data-k="heure" value="${v('heure')}" placeholder="7 h 40"></div>
+    <div><label for="f-lieu">Ville de naissance</label><input id="f-lieu" data-k="lieu" value="${v('lieu')}"></div></div>
+    <p class="hint">Base disponible dans ce prototype : 1976 et 2017. Chaque nouvelle année demande sa fiche de faits vérifiés.</p>
+  </fieldset>
+  <details open><summary>La tribu</summary>
+    ${P.tribu.map((t, i) => `<div class="row r4"><div><label for="t-n${i}">${i < 2 ? 'Haut' : 'Bas'} ${i % 2 + 1}</label><input id="t-n${i}" data-t="${i}" data-k="nom" value="${esc(t.nom)}" placeholder="Prénom"></div><div><label for="t-d${i}">Détail</label><input id="t-d${i}" data-t="${i}" data-k="detail" value="${esc(t.detail)}"></div><div><label for="t-a${i}">Né en</label><input id="t-a${i}" data-t="${i}" data-k="annee" inputmode="numeric" value="${esc(t.annee)}"></div><div><label for="t-i${i}">Image</label><select id="t-i${i}" data-t="${i}" data-k="icone">${ICONS.map(c => opt(c[0], c[1], t.icone)).join('')}</select></div></div><div class="tph"><label for="t-p${i}">Photo de ${esc(t.nom) || 'ce proche'} (portrait, utilisée si Image = Photo)</label><input id="t-p${i}" type="file" accept="image/*" data-p="t${i}"></div>`).join('')}
+    <label for="f-moi">Qui est le destinataire dans la tribu ?</label><select id="f-moi" data-k="moi">${P.tribu.map((t, i) => opt(i, esc(t.nom) || 'case ' + (i + 1), P.moi)).join('')}</select>
+    <label for="f-accueil">Comité d'accueil (une phrase)</label><textarea id="f-accueil" data-k="accueil">${v('accueil')}</textarea>
+  </details>
+  <details><summary>Jalons et lieux</summary>
+    <label for="f-jalons">Jalons de vie, un par ligne : année | texte</label><textarea id="f-jalons" data-k="jalons" style="min-height:84px">${v('jalons')}</textarea>
+    <div class="row r2"><div><label for="f-lieuA">Lieu 1</label><input id="f-lieuA" data-k="lieuA" value="${v('lieuA')}"></div><div><label for="f-lieuB">Lieu 2</label><input id="f-lieuB" data-k="lieuB" value="${v('lieuB')}"></div></div>
+    <div class="row r2"><div><label for="f-trajet">Trajet (A → B)</label><input id="f-trajet" data-k="trajet" value="${v('trajet')}"></div><div><label for="f-anneeDepart">Année du départ</label><input id="f-anneeDepart" data-k="anneeDepart" value="${v('anneeDepart')}"></div></div>
+    <label for="f-passagers">Passagers</label><input id="f-passagers" data-k="passagers" value="${v('passagers')}">
+    <label for="f-carteInfo">Ligne technique de la carte</label><input id="f-carteInfo" data-k="carteInfo" value="${v('carteInfo')}">
+    <label for="f-carteNote">Note manuscrite de la carte</label><input id="f-carteNote" data-k="carteNote" value="${v('carteNote')}">
+  </details>
+  <details><summary>Photos et souvenirs</summary>
+    ${[0, 1, 2].map(i => `<div class="row r2"><div><label for="p-${i}">Photo ${i + 1}</label><input id="p-${i}" type="file" accept="image/*" data-p="${i}"></div><div><label for="c-${i}">Légende</label><input id="c-${i}" data-c="${i}" value="${esc(P.caps[i])}"></div></div>`).join('')}
+    <p class="hint">Les photos restent dans ton navigateur : rien n'est envoyé ni enregistré.</p>
+    <label for="f-souvenir">Un souvenir, en une phrase</label><textarea id="f-souvenir" data-k="souvenir">${v('souvenir')}</textarea>
+    <label for="f-anecdote">Anecdote racontée par un proche</label><textarea id="f-anecdote" data-k="anecdote">${v('anecdote')}</textarea>
+    <label for="f-clin">Clin d'œil manuscrit (planche du monde)</label><input id="f-clin" data-k="clin" value="${v('clin')}">
+    <label for="f-ref76">Libellé de 1976 dans la comparaison (planche 2017)</label><input id="f-ref76" data-k="ref76" value="${v('ref76')}" placeholder="l'année de Papa">
+  </details>
+  <details><summary>Le courrier des proches</summary>
+    ${P.messages.map((g, i) => `<div class="row" style="grid-template-columns:1fr 2fr"><div><label for="m-d${i}">De</label><input id="m-d${i}" data-m="${i}" data-k="de" value="${esc(g.de)}"></div><div><label for="m-t${i}">Message</label><textarea id="m-t${i}" data-m="${i}" data-k="t">${esc(g.t)}</textarea></div></div>`).join('')}
+  </details>`;
+}
+function tabs() {
+  $('#tabs').innerHTML = Object.entries(TPL).map(([k, t]) => `<button class="btn" data-tpl="${k}" aria-pressed="${S.tpl === k}">${t[0]}</button>`).join('');
+}
+function fitZoom() {
+  const sh = $('#out .sheet'); if (!sh) return;
+  const w = +sh.dataset.w * 3.7795, avail = $('.main').clientWidth - 32;
+  document.documentElement.style.setProperty('--z', Math.min(1, avail / w).toFixed(4));
+}
+function draw() {
+  $('#out').innerHTML = TPL[S.tpl][1](S.P);
+  const sh = $('#out .sheet');
+  $('#pg').textContent = `@page{size:${sh.dataset.w}mm ${sh.dataset.h}mm;margin:0}`;
+  fitZoom();
+  const k = fitCoin($('#out'));
+  $('#status').textContent = `${TPL[S.tpl][0]} · ${sh.dataset.w} × ${sh.dataset.h} mm${k ? ' · échelle auto ' + Math.round(k * 100) + ' %' : ''}`;
+}
+let timer; const later2 = () => { clearTimeout(timer); timer = setTimeout(draw, 120); };
+
+document.addEventListener('input', e => {
+  const t = e.target, P = S.P;
+  if (t.dataset.p !== undefined) { const f = t.files && t.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { PHOTOS[t.dataset.p] = r.result; draw(); }; r.readAsDataURL(f); return; }
+  if (t.dataset.t !== undefined) P.tribu[+t.dataset.t][t.dataset.k] = t.value;
+  else if (t.dataset.m !== undefined) P.messages[+t.dataset.m][t.dataset.k] = t.value;
+  else if (t.dataset.c !== undefined) P.caps[+t.dataset.c] = t.value;
+  else if (t.dataset.k) P[t.dataset.k] = t.dataset.n ? +t.value : t.value;
+  else return;
+  later2();
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tpl) { S.tpl = b.dataset.tpl; tabs(); draw(); }
+  if (b.dataset.preset) { S.P = JSON.parse(JSON.stringify(PRESETS[b.dataset.preset])); for (const k in PHOTOS) delete PHOTOS[k]; form(); draw(); }
+  if (b.id === 'print') { try { window.print(); } catch (err) {} }
+  if (b.id === 'save') {
+    const sh = $('#out .sheet'), css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Almanach ${esc(S.P.prenom)} ${S.P.annee}</title><style>${css}\nbody{background:#fff;margin:0}.sheet{zoom:1!important;box-shadow:none}</style></head><body>${$('#defs').outerHTML}${sh.outerHTML}</body></html>`;
+    const name = `almanach-${(S.P.prenom || 'prenom').normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}-${S.P.annee}-${S.tpl}.html`;
+    try { await DL.save({ filename: name, data: new Blob([html], { type: 'text/html' }) }); $('#status').textContent = 'Fichier imprimable enregistré : ouvre-le puis Imprimer > Enregistrer en PDF.'; }
+    catch (err) { $('#status').textContent = 'Enregistrement annulé ou refusé.'; }
+  }
+});
+addEventListener('resize', fitZoom);
+
+// état conservé si la page est republiée pendant la saisie (sans les photos)
+let DL = null;
+function start(d) {
+  if (d && d.P && DATA[d.P.annee]) S = { tpl: TPL[d.tpl] ? d.tpl : 'coinL', P: d.P };
+  form(); tabs(); draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  if (window.self === window.top) $('#print').hidden = false;
+  window.claude?.use?.('downloads').then(x => { if (x) { DL = x; $('#save').hidden = false; } }).catch(() => {});
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
