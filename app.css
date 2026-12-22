@@ -144,8 +144,8 @@ body.rendu .sheet.a3{zoom:.99}
 .chip:hover{border-style:solid;border-color:#D9622B}
 .chip[aria-pressed=true]{background:#D9622B;border:1px solid #D9622B;color:#fff}
 .sugs.th .chip{font-size:13.5px;padding:7px 13px}
-.sheet .foot .lg{display:inline-block;vertical-align:-.7mm;margin-right:1.5mm}
-h1 .lgs,.logo .lgs{width:22px;height:22px;vertical-align:-4px;margin-right:8px}
+.sheet .foot .lg{display:inline-block;vertical-align:-1.6mm;margin-right:1.8mm}
+h1 .lgs,.logo .lgs{width:28px;height:28px;vertical-align:-7px;margin-right:9px}
 
 /* timbre du courrier : portrait de l'auteur ou anneau des douze mois */
 .st{overflow:hidden}.st img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}

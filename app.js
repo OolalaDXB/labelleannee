@@ -202,8 +202,10 @@ function later(Y, P) {
   return `<div class="later">${all.map(l => `<span>${l[0]}<b>${l[1]}</b></span>`).join('')}</div>`;
 }
 const F_age = Y => THIS - Y.year;
-const logoLBA = (m, mm) => `<svg class="lg" viewBox="0 0 24 24" style="width:${mm}mm;height:${mm}mm">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, moi = i === (m === '' || m == null ? 0 : +m); return `<circle cx="${(12 + 9.4 * Math.sin(a)).toFixed(2)}" cy="${(12 - 9.4 * Math.cos(a)).toFixed(2)}" r="${moi ? 2.3 : 1.25}" fill="var(--${moi ? 'a' : 'ink'})"/>`; }).join('')}</svg>`;
-const foot = (P, txt, n) => `<div class="foot"><span>${logoLBA(P.mois, 3.4)}Almanach composé pour ${esc(P.prenom) || '…'} · exemplaire unique</span><span>${txt}</span><span>${n}</span></div>`;
+// Emblème : un soleil qui se lève sous des arcs. Le soleil suit le mois de naissance (janvier à gauche, juillet au zénith, décembre à droite) ; les couleurs suivent la palette de l'année.
+const logoLBA = (m, mm) => { const t = (165 - ((m === '' || m == null ? 5.5 : +m) + .5) / 12 * 150) * Math.PI / 180, v = (n, d) => `var(--${n},${d})`;
+  return `<svg class="lg" viewBox="0 0 48 48" style="width:${mm}mm;height:${mm}mm"><defs><clipPath id="lbac"><rect x="2" y="2" width="44" height="44" rx="10"/></clipPath></defs><g clip-path="url(#lbac)"><rect width="48" height="48" fill="${v('ink', '#3B2A1C')}"/><g fill="none" stroke-width="3.4"><circle cx="24" cy="41" r="32" stroke="${v('b', '#E8A82A')}"/><circle cx="24" cy="41" r="26" stroke="${v('paper', '#FBF8F1')}"/><circle cx="24" cy="41" r="20" stroke="${v('c', '#3FA796')}"/><circle cx="24" cy="41" r="7.5" stroke="${v('paper', '#FBF8F1')}"/></g><circle cx="${(24 + 14 * Math.cos(t)).toFixed(2)}" cy="${(41 - 14 * Math.sin(t)).toFixed(2)}" r="3.5" fill="${v('a', '#D9622B')}"/><rect y="41" width="48" height="7" fill="${v('ink', '#3B2A1C')}"/></g></svg>`; };
+const foot = (P, txt, n) => `<div class="foot"><span>${logoLBA(P.mois, 5)}Almanach composé pour ${esc(P.prenom) || '…'} · exemplaire unique</span><span>${txt}</span><span>${n}</span></div>`;
 
 // ---------- gabarit 1 : le monde ----------
 function world(P) {
