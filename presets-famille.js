@@ -12,5 +12,5 @@ Object.assign(PRESETS, {
     pays: 'France, Géorgie, Russie, Oman, Île Maurice, Ouzbékistan, Indonésie (Bali), Portugal, Grèce, Italie, Slovénie, Serbie, Singapour, Émirats arabes unis, Norvège, Croatie',
     lieuA: 'Vannes', lieuB: 'Dubaï', trajet: 'PAR → DXB', anneeDepart: '2017', passagers: 'Papa, Maman, Louise (3 ans), toi (bébé)', carteInfo: '', carteNote: '',
     caps: ['Moi, tout neuf', 'Louise, 3 ans, et moi', `Moi, aujourd'hui`], souvenir: '', anecdote: '', clin: `Deux marins bretons sur les timbres : c'est ton côté Bretagne.`, ref76: `l'année de Papa`,
-    messages: [{ de: 'Papa', t: '' }, { de: 'Maman', t: '' }, { de: 'Louise', t: '' }] }
+    messages: [{ de: 'Papa', t: `Je veux au moins encore 9 années de Câlins ! Je t'aime mon Poussin` }, { de: 'Maman', t: '' }, { de: 'Louise', t: '' }] }
 });
