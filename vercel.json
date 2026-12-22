@@ -1,5 +1,16 @@
 {
   "outputDirectory": "public",
-  "installCommand": "echo \"rien à installer\"",
-  "buildCommand": "echo \"pages déjà construites\""
+  "buildCommand": "echo \"pages déjà construites\"",
+  "functions": {
+    "api/stripe.js": {
+      "maxDuration": 60,
+      "memory": 2048,
+      "includeFiles": "public/atelier/index.html"
+    },
+    "api/rendu.js": {
+      "maxDuration": 60,
+      "memory": 2048,
+      "includeFiles": "public/atelier/index.html"
+    }
+  }
 }

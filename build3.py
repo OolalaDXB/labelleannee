@@ -99,7 +99,7 @@ html = f'''<!DOCTYPE html>
   <div class="trust">
     <div><b>Chaque fait a sa source</b><span>Dates, prix et records sont rattachés à leur source, et la relecture complète s'achève avant l'ouverture des commandes. Les ordres de grandeur portent le signe ≈.</span></div>
     <div><b>Ta famille, telle que tu la racontes</b><span>Seuls tes mots et tes photos figurent sur la planche. Un champ laissé vide reste vide.</span></div>
-    <div><b>Tes photos t'appartiennent</b><span>Pendant la composition, elles restent dans ton navigateur : elles ne sont ni envoyées ni conservées.</span></div>
+    <div><b>Tes photos t'appartiennent</b><span>Pendant la composition, elles restent dans ton navigateur. À la commande, elles servent à fabriquer ta planche, puis elles sont supprimées.</span></div>
   </div>
 </div></section>
 
@@ -156,4 +156,36 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
 '''
 (B/'public').mkdir(exist_ok=True)
 (B/'public'/'index.html').write_text(html)
+
+# page de retour après paiement
+FONTS = '\n'.join(x for x in css.splitlines() if x.startswith('@font-face'))
+merci = f"""<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Belle Année : merci</title><meta name="robots" content="noindex">
+<style>{FONTS}
+{(B/'landing.css').read_text()}
+.mc{{max-width:640px;margin:0 auto;padding:70px 22px}}.mc h1{{font:900 clamp(40px,7vw,64px)/1 Fraunces,serif;letter-spacing:-.02em;margin:0 0 16px}}.mc h1 i{{color:#D9622B;font-style:normal}}
+.mc p{{font-size:18px;color:#5a4a3c}}.mc .box{{background:#fff;border:1.5px solid #3B2A1C;border-radius:16px;padding:20px 22px;margin:26px 0;box-shadow:5px 5px 0 #E8A82A}}.mc .box a{{margin:10px 10px 0 0}}.mc small{{color:#7a6a5a}}</style></head>
+<body class="lp"><header class="nav"><div class="in"><a class="logo" href="/">La Belle Année<i>.</i></a></div></header>
+<main class="mc"><h1>Merci<i>.</i></h1><p id="l1">Ton paiement est en cours de confirmation.</p><div class="box" id="box" aria-live="polite">Un instant, ta planche se fabrique…</div><small id="ref"></small></main>
+<script>
+const q = new URLSearchParams(location.search), c = q.get('c'), k = q.get('k'), $ = s => document.querySelector(s);
+let n = 0;
+async function voir() {{
+  n++;
+  try {{
+    const d = await (await fetch(`/api/etat?c=${{encodeURIComponent(c)}}&k=${{encodeURIComponent(k)}}`)).json();
+    $('#ref').textContent = d.ref ? 'Référence de commande : ' + d.ref + '. Garde cette page en favori pour retrouver ta commande.' : '';
+    if (d.statut === 'prete') {{ $('#l1').textContent = 'Ton fichier est prêt.'; $('#box').innerHTML = 'Format 30 × 40 cm, à imprimer à 100 %.<br>' + Array.from({{ length: d.fichiers }}, (_, i) => `<a class="cta" href="/api/etat?c=${{encodeURIComponent(c)}}&k=${{encodeURIComponent(k)}}&f=${{i + 1}}">Télécharger le PDF${{d.fichiers > 1 ? ' ' + (i + 1) : ''}}</a>`).join(''); return; }}
+    if (d.statut === 'a_imprimer' || d.statut === 'chez_imprimeur') {{ $('#l1').textContent = 'Ta commande est enregistrée.'; $('#box').textContent = 'Ta planche part à l’impression. Elle est expédiée directement à l’adresse indiquée.'; return; }}
+    if (d.statut === 'erreur') {{ $('#l1').textContent = 'Ton paiement est bien reçu.'; $('#box').textContent = 'La fabrication de ta planche a rencontré un souci. Nous la relançons à la main et revenons vers toi par courriel.'; return; }}
+    if (d.statut === 'inconnue') {{ $('#l1').textContent = 'Commande introuvable.'; $('#box').textContent = 'Vérifie le lien reçu après le paiement.'; return; }}
+  }} catch (e) {{}}
+  if (n < 60) setTimeout(voir, 3000); else $('#box').textContent = 'C’est plus long que prévu. Recharge cette page dans quelques minutes.';
+}}
+c && k ? voir() : ($('#l1').textContent = 'Commande introuvable.', $('#box').textContent = 'Vérifie le lien reçu après le paiement.');
+</script></body></html>
+"""
+(B/'public'/'merci').mkdir(exist_ok=True)
+(B/'public'/'merci'/'index.html').write_text(merci)
 print(len(html)//1024, 'KB')

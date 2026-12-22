@@ -36,7 +36,35 @@ Les trois pages produites sont autonomes (polices et illustrations incluses).
 
 ## Base de données (Supabase)
 
-- `supabase/migrations/0001_base_documentaire.sql` : tables `annees` et `faits`, lecture publique limitée aux années publiées.
-- `supabase/seed.sql` : les années 1976 et 2017, extraites de `app.js`.
-- Pas encore appliqué : le connecteur n'a pas accès au projet `ffmvwzkvkzgdgejdtfyu`. À coller dans l'éditeur SQL du projet, ou à appliquer dès que l'accès est ouvert.
-- Aucune donnée personnelle (prénoms, photos, commandes) n'est prévue dans ces tables.
+Projet `ffmvwzkvkzgdgejdtfyu`, partagé avec d'autres tables (`bd_*`) : tout ce qui appartient à La Belle Année porte le préfixe `lba_`.
+
+- `supabase/migrations/0001_lba_base.sql` (appliquée) : `lba_annees`, `lba_faits`, `lba_commandes`, et le dépôt de fichiers privé `lba`.
+- `supabase/seed.sql` : les années 1976 et 2017 extraites de `app.js` (pas encore chargées, le site lit toujours `app.js`).
+- `lba_commandes` n'a aucune règle d'accès public : seules les fonctions serveur y touchent, avec la clé secrète.
+
+## Commande, paiement, impression
+
+| Fichier | Rôle |
+|---|---|
+| `api/commande.js` | `GET` : l'offre et l'état d'ouverture. `POST` : vérifie la composition, dépose les photos, crée la commande et la session Stripe Checkout |
+| `api/stripe.js` | Webhook Stripe : paiement confirmé (fabrication), session expirée (photos supprimées) |
+| `api/etat.js` | État d'une commande pour `/merci/`, et lien de téléchargement du PDF (produit « fichier ») |
+| `api/rendu.js` | PDF de démonstration : `/api/rendu?demo=camille&tpl=monde&fp=3` (`tpl` : monde, histoire, coinL, coinP) |
+| `api/_lib.js` | Prix, Supabase, Stripe, Gelato, rendu PDF, fabrication |
+| `test/local.js` | Essai de bout en bout, services externes simulés, rendu PDF réel : `npm test` |
+
+Le PDF est rendu par la page de l'atelier elle-même (`window.rendu`), dans un Chromium sans accès réseau : même moteur à l'écran et à l'impression, aucune IA à la commande. Fichiers d'impression : format fini + 3 mm de fond perdu par côté (306 × 406 mm), sans traits de coupe.
+
+Variables d'environnement à poser dans Vercel (les commandes restent fermées tant que les trois premières manquent) :
+
+| Variable | Rôle |
+|---|---|
+| `SUPABASE_SECRET_KEY` | Clé secrète du projet Supabase (jamais dans le navigateur) |
+| `STRIPE_SECRET_KEY` | Clé secrète Stripe (`sk_test_…` pour les essais) |
+| `STRIPE_WEBHOOK_SECRET` | Secret du webhook `https://labelleannee.vercel.app/api/stripe`, événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired` |
+| `GELATO_API_KEY` | Facultatif. Sans elle, les commandes imprimées restent au statut `a_imprimer`, PDF prêt |
+| `GELATO_UID_PORTRAIT`, `GELATO_UID_PAYSAGE` | Références produit Gelato 30 × 40 (et `GELATO_UID_COIN_PORTRAIT` / `_PAYSAGE` pour un autre support) |
+| `GELATO_MODE` | `draft` par défaut (validation à la main dans Gelato) ; `order` pour l'envoi direct en production |
+| `PORT_CENTIMES`, `PAYS` | Frais de port (490 par défaut) et pays livrés (`FR,BE,LU,MC` par défaut) |
+
+Reste à faire avant d'ouvrir : conditions de vente et mentions légales, courriel de confirmation avec le lien de la commande, purge périodique des PDF et des compositions, essai réel Stripe et Gelato.

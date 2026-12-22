@@ -249,6 +249,9 @@ function fitCoin(root) {
 const TPL = { monde: ['Le monde', P => world(P)], histoire: ['La petite histoire', P => family(P)], coinL: ['Petit coin · paysage', P => coin(P, true)], coinP: ['Petit coin · portrait', P => coin(P, false)] };
 let S = { tpl: 'coinL', P: JSON.parse(JSON.stringify(PRESETS.camille)) };
 const PHOTOS = {};
+let FP = 0; // fond perdu en mm (rendu d'impression uniquement)
+const SITE = !window.claude && /^https?:$/.test(location.protocol); // site public : commande au lieu de l'impression libre
+let OFFRE = null;
 const $ = s => document.querySelector(s);
 const ICONS = [['photo', 'Photo'], ['i-piano', 'Piano'], ['i-drums', 'Batterie'], ['i-sail', 'Voilier'], ['i-ball', 'Ballon'], ['i-face', 'Visage'], ['i-baby', 'Bébé'], ['i-cake', 'Gâteau']];
 
@@ -280,7 +283,7 @@ function form() {
   </details>
   <details><summary>Photos et souvenirs</summary>
     ${[0, 1, 2].map(i => `<div class="row r2"><div><label for="p-${i}">Photo ${i + 1}</label><input id="p-${i}" type="file" accept="image/*" data-p="${i}"></div><div><label for="c-${i}">Légende</label><input id="c-${i}" data-c="${i}" value="${esc(P.caps[i])}"></div></div>`).join('')}
-    <p class="hint">Les photos restent dans ton navigateur : rien n'est envoyé ni enregistré.</p>
+    <p class="hint">Pendant la composition, tes photos restent dans ton navigateur. À la commande, elles servent à fabriquer ta planche, puis elles sont supprimées.</p>
     <label for="f-souvenir">Un souvenir, en une phrase</label><textarea id="f-souvenir" data-k="souvenir">${v('souvenir')}</textarea>
     <label for="f-anecdote">Anecdote racontée par un proche</label><textarea id="f-anecdote" data-k="anecdote">${v('anecdote')}</textarea>
     <label for="f-clin">Clin d'œil manuscrit (planche du monde)</label><input id="f-clin" data-k="clin" value="${v('clin')}">
@@ -295,22 +298,24 @@ function tabs() {
 }
 function fitZoom() {
   const sh = $('#out .sheet'); if (!sh) return;
+  if (document.body.classList.contains('rendu')) return document.documentElement.style.setProperty('--z', 1);
   const w = +sh.dataset.w * 3.7795, avail = $('.main').clientWidth - 32;
   document.documentElement.style.setProperty('--z', Math.min(1, avail / w).toFixed(4));
 }
 function draw() {
   $('#out').innerHTML = TPL[S.tpl][1](S.P);
   const sh = $('#out .sheet');
-  $('#pg').textContent = `@page{size:${sh.dataset.w}mm ${sh.dataset.h}mm;margin:0}`;
+  $('#pg').textContent = `@page{size:${+sh.dataset.w + 2 * FP}mm ${+sh.dataset.h + 2 * FP}mm;margin:0}`;
   fitZoom();
   const k = fitCoin($('#out'));
   $('#status').textContent = `${TPL[S.tpl][0]} · ${sh.dataset.w} × ${sh.dataset.h} mm${k ? ' · échelle auto ' + Math.round(k * 100) + ' %' : ''}`;
+  if (SITE) { offres(); try { localStorage.setItem('lba', JSON.stringify(S)); } catch (err) {} }
 }
 let timer; const later2 = () => { clearTimeout(timer); timer = setTimeout(draw, 120); };
 
 document.addEventListener('input', e => {
   const t = e.target, P = S.P;
-  if (t.dataset.p !== undefined) { const f = t.files && t.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { PHOTOS[t.dataset.p] = r.result; draw(); }; r.readAsDataURL(f); return; }
+  if (t.dataset.p !== undefined) { const f = t.files && t.files[0]; if (f) lirePhoto(f, d => { PHOTOS[t.dataset.p] = d; draw(); }); return; }
   if (t.dataset.t !== undefined) P.tribu[+t.dataset.t][t.dataset.k] = t.value;
   else if (t.dataset.m !== undefined) P.messages[+t.dataset.m][t.dataset.k] = t.value;
   else if (t.dataset.c !== undefined) P.caps[+t.dataset.c] = t.value;
@@ -322,6 +327,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tpl) { S.tpl = b.dataset.tpl; tabs(); draw(); }
   if (b.dataset.preset) { S.P = JSON.parse(JSON.stringify(PRESETS[b.dataset.preset])); for (const k in PHOTOS) delete PHOTOS[k]; form(); draw(); }
+  if (b.id === 'commander') commander();
   if (b.id === 'print') { try { window.print(); } catch (err) {} }
   if (b.id === 'save') {
     const sh = $('#out .sheet'), css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
@@ -333,13 +339,64 @@ document.addEventListener('click', async e => {
 });
 addEventListener('resize', fitZoom);
 
+function lirePhoto(f, cb) {
+  const u = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); cb(c.toDataURL('image/jpeg', .86));
+  };
+  im.onerror = () => { URL.revokeObjectURL(u); $('#status').textContent = 'Cette image ne peut pas être lue.'; };
+  im.src = u;
+}
+
+// ---------- commande (site public) ----------
+const euro = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
+function offres() {
+  if (!OFFRE) return;
+  const coinT = S.tpl.startsWith('coin'), p = OFFRE.prix, cur = $('#produit').value;
+  const L = coinT ? [['coin', `Le petit coin imprimé, ${euro(p.coin)}`], ['fichier', `Le fichier à imprimer soi-même, ${euro(p.fichier)}`]]
+    : [['planche', `Cette planche imprimée, ${euro(p.planche)}`], ['diptyque', `Le diptyque imprimé (Le monde + La petite histoire), ${euro(p.diptyque)}`], ['fichier', `Le fichier de cette planche, ${euro(p.fichier)}`]];
+  $('#produit').innerHTML = L.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('');
+  const imp = $('#produit').value !== 'fichier';
+  $('#cmdinfo').textContent = OFFRE.ouvert ? (imp ? `Livraison ${euro(OFFRE.port)} en plus, adresse demandée à l'étape suivante.` : 'Fichier PDF disponible juste après le paiement.') : 'Les commandes ouvrent bientôt. Ta planche reste enregistrée dans ce navigateur.';
+  $('#commander').disabled = !OFFRE.ouvert || !$('#bat').checked;
+}
+async function commander() {
+  const b = $('#commander'); b.disabled = true; $('#cmdinfo').textContent = 'Préparation de ta commande…';
+  try {
+    const r = await fetch('/api/commande', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ produit: $('#produit').value, tpl: S.tpl, composition: S.P, photos: PHOTOS }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.url) { location.href = d.url; return; }
+    $('#cmdinfo').textContent = d.message || 'La commande n\'a pas pu être créée. Réessaie dans un instant.';
+  } catch (err) { $('#cmdinfo').textContent = 'Connexion impossible. Réessaie dans un instant.'; }
+  b.disabled = false;
+}
+document.addEventListener('change', e => { if (e.target.id === 'produit' || e.target.id === 'bat') offres(); });
+
+// ---------- rendu d'impression (appelé par le serveur, voir api/_lib.js) ----------
+window.rendu = async ({ P, demo, photos, tpl, fp }) => {
+  P = demo ? PRESETS[demo] : P;
+  if (!P || !DATA[P.annee] || !TPL[tpl]) throw new Error('composition inconnue');
+  S = { tpl, P: Object.assign(JSON.parse(JSON.stringify(PRESETS.vide)), JSON.parse(JSON.stringify(P))) };
+  for (const k in PHOTOS) delete PHOTOS[k]; Object.assign(PHOTOS, photos || {});
+  FP = +fp || 0; document.documentElement.style.setProperty('--fp', FP + 'mm'); document.body.classList.add('rendu');
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  draw();
+  await Promise.all([...document.images].map(i => i.decode ? i.decode().catch(() => {}) : 0));
+  const sh = $('#out .sheet');
+  return { w: +sh.dataset.w + 2 * FP, h: +sh.dataset.h + 2 * FP };
+};
+
 // état conservé si la page est republiée pendant la saisie (sans les photos)
 let DL = null;
 function start(d) {
-  if (d && d.P && DATA[d.P.annee]) S = { tpl: TPL[d.tpl] ? d.tpl : 'coinL', P: d.P };
+  if (SITE && !(d && d.P)) { try { d = JSON.parse(localStorage.getItem('lba')); } catch (err) {} }
+  if (d && d.P && DATA[d.P.annee] && Array.isArray(d.P.tribu) && Array.isArray(d.P.messages) && Array.isArray(d.P.caps)) S = { tpl: TPL[d.tpl] ? d.tpl : 'coinL', P: d.P };
   form(); tabs(); draw();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-  if (window.self === window.top) $('#print').hidden = false;
+  if (SITE) { $('#cmd').hidden = false; fetch('/api/commande').then(r => r.json()).then(o => { OFFRE = o; offres(); }).catch(() => { $('#cmd').hidden = true; }); }
+  else if (window.self === window.top) $('#print').hidden = false;
   window.claude?.use?.('downloads').then(x => { if (x) { DL = x; $('#save').hidden = false; } }).catch(() => {});
 }
 window.claude?.hot?.snapshot?.(() => S);
