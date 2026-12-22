@@ -84,3 +84,5 @@ body.rendu{background:#fff;margin:0}
 body.rendu .side,body.rendu .top,body.rendu .steps,body.rendu .status,body.rendu .cmd{display:none!important}
 body.rendu .app,body.rendu .wrap{display:block}body.rendu .main,body.rendu .wrap{padding:0}
 body.rendu .sheet{zoom:1;margin:var(--fp,0);box-shadow:0 0 0 var(--fp,0) var(--paper);overflow:clip;overflow-clip-margin:var(--fp,0);break-after:auto}
+
+.side input::placeholder,.side textarea::placeholder{color:#a89a86;font-style:italic}

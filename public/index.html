@@ -294,6 +294,8 @@ body.rendu .side,body.rendu .top,body.rendu .steps,body.rendu .status,body.rendu
 body.rendu .app,body.rendu .wrap{display:block}body.rendu .main,body.rendu .wrap{padding:0}
 body.rendu .sheet{zoom:1;margin:var(--fp,0);box-shadow:0 0 0 var(--fp,0) var(--paper);overflow:clip;overflow-clip-margin:var(--fp,0);break-after:auto}
 
+.side input::placeholder,.side textarea::placeholder{color:#a89a86;font-style:italic}
+
 
 /* ---------- La Belle Année : page d'accueil ---------- */
 html{scroll-behavior:smooth}
@@ -596,13 +598,13 @@ const DATA = {
     tagline: { defaut: `Tout ce qui se passait sur Terre l'année où tu es arrivé{e}` },
     events: [
       [0, 1, 30, 'i-sail', '19 janvier', `Le Cléac'h gagne le Vendée Globe`],
-      [16.6, 1, 30, 'i-console', '3 mars', 'Une console qui se joue partout'],
+      [16.6, 1, 30, 'i-console', '3 mars', 'La Nintendo Switch arrive en magasin'],
       [41.6, 1, 30, 'i-capsule', '2 juin', `Thomas Pesquet revient de l'espace`],
       [58.3, 1, 28, 'i-eclipse', '21 août', 'Éclipse totale aux États-Unis'],
       [70.5, 1, 28, 'i-saturn', '15 septembre', 'La sonde Cassini plonge dans Saturne'],
       [84, 1, 30, 'i-dome', '11 novembre', 'Le Louvre Abu Dhabi ouvre'],
       [8.3, 0, 30, '', '22 février', `Sept planètes découvertes d'un coup`],
-      [33.3, 0, 28, '', '7 mai', 'Un président de 39 ans'],
+      [33.3, 0, 28, '', '7 mai', 'Emmanuel Macron élu président, à 39 ans'],
       [50, 0, 27, '', '2 juillet', 'Paris–Rennes en 1 h 25'],
       [61.5, 0, 27, '', '3 août', 'Neymar au PSG : 222 millions'],
       [73, 0, 30, '', '13 septembre', 'Paris aura les Jeux de 2024'],
@@ -613,7 +615,7 @@ const DATA = {
         ['Paris aura les Jeux', `13 septembre : c'est officiel, les Jeux olympiques de 2024 auront lieu à Paris. Tu avais 6 ou 7 ans quand ils ont eu lieu.`],
         ['Adieu, Cassini', `15 septembre : après treize ans autour de Saturne, la sonde plonge dans la planète.`]] },
     newsHand: { defaut: `Ton année : celle où un Français est revenu de l'espace avec son saxophone.`, cas: [{ de: 0, a: 4, texte: `Pendant que tu apprenais à tenir ta tête, un Français flottait à 400 km au-dessus de toi.` }] },
-    receipt: [['Baguette', '0,87 €'], ['Place de cinéma (moyenne)', '6,59 €'], [`Litre d'essence`, '≈ 1,38 €'], ['Timbre vert', '0,73 €'], ['La console de mars', '≈ 300 €']],
+    receipt: [['Baguette', '0,87 €'], ['Place de cinéma (moyenne)', '6,59 €'], [`Litre d'essence`, '≈ 1,38 €'], ['Timbre vert', '0,73 €'], ['Nintendo Switch (mars)', '≈ 300 €']],
     smic: [['SMIC horaire', '9,76 €']], tot: '11 BAGUETTES', rnote: '',
     colB: (() => { const bag = (n, f) => `<svg viewBox="0 0 220 14" style="width:100%;height:5.5mm"><g fill="var(--${f})" stroke="var(--ink)" stroke-width="1">${Array.from({ length: n }, (_, i) => `<rect x="${(2 + i * 19.6).toFixed(1)}" y="2" width="16" height="10" rx="5"/>`).join('')}</g></svg>`;
       return `<div style="margin-top:6mm"><span class="fig">Fig. 4 · Une heure de travail, en baguettes</span><div class="sm" style="font-size:8pt"><b>2017, ton année : 11</b></div>${bag(11, 'b')}<div class="sm" style="font-size:8pt;margin-top:1mm"><b>1976{ref76} : 8</b></div>${bag(8, 'e')}<span class="hand" style="margin-top:1.5mm">Le pain coûte moins d'efforts qu'en 1976.</span><div class="sm" style="margin-top:2mm">En 1976, tout se payait en francs : la baguette valait à peu près une pièce de 1 F.</div></div>`; })(),
@@ -622,7 +624,7 @@ const DATA = {
     songs: [['Luis Fonsi', 'Despacito'], ['Ed Sheeran', 'Shape of You'], ['J Balvin, Willy William', 'Mi Gente'], ['Bigflo & Oli', 'Dommage'], ['Orelsan', 'Basique'], ['Vianney', `Je m'en vais`]],
     songIcon: 'i-phone', songHand: '',
     colC: `<div class="card" style="margin-top:5mm;display:flex;gap:3mm;align-items:center;transform:rotate(1deg)">${u('i-eclipse', 'width:17mm;height:17mm;flex:none')}<div class="sm"><b>21 août : le Soleil disparaît.</b> La Lune le cache au-dessus des États-Unis. Des millions de gens lèvent la tête avec des lunettes en carton.</div></div>`,
-    lowL: ['Dans la cour de récré', '1/6', 1, [['i-spinner', 'Le hand spinner', `Au printemps, la toupie à trois branches envahit les cours. Beaucoup d'écoles finissent par l'interdire.`], ['i-console', 'La console deux-en-un', `Elle se branche sur la télé et s'emporte dans le sac.`], ['i-phone', 'Fortnite Battle Royale', 'Sorti le 26 septembre 2017. Il a exactement ton âge.']]],
+    lowL: ['Dans la cour de récré', '1/6', 1, [['i-spinner', 'Le hand spinner', `Au printemps, la toupie à trois branches envahit les cours. Beaucoup d'écoles finissent par l'interdire.`], ['i-console', 'La Nintendo Switch', `Sortie le 3 mars : elle se branche sur la télé et s'emporte dans le sac.`], ['i-phone', 'Fortnite Battle Royale', 'Sorti le 26 septembre 2017. Il a exactement ton âge.']]],
     lowR: ['Tes jumeaux : ils sont nés en 2017, comme toi', '6/13', 2, [['i-train', 'Le TGV Paris–Rennes', '1 h 25 depuis le 2 juillet. La Bretagne se rapproche.'], ['i-dome', 'Le Louvre Abu Dhabi', `Un musée sous un dôme d'étoiles, à environ 140 km de Dubaï.`], ['i-torch', 'Paris 2024', `Les Jeux sont attribués à Paris l'année de ta naissance.`], ['i-planets', 'Sept nouvelles planètes', 'Le système TRAPPIST-1, à 40 années-lumière.']]],
     stamps: [['i-sail', `Le Cléac'h`, 'Vendée Globe · 74 jours', ''], ['i-globe', 'Gabart', 'Tour du monde · 42 jours', '#FFE9C4'], ['i-ball', 'Neymar', `222 millions d'euros`, '#FFE0DC'], ['i-hurdle', 'Handball', 'Bleus et Bleues champions du monde', ''], ['i-capsule', 'Pesquet', '196 jours en orbite', '#FFE9C4']],
     later: [['la 5G en France', 2020], ['ChatGPT', 2022], ['les Jeux de Paris', 2024]],
@@ -634,20 +636,52 @@ const DATA = {
   },
 };
 
+// ---------- champs déduits : ce qui a déjà été écrit plus haut n'est jamais redemandé ----------
+// Petit atlas : [latitude, longitude, fuseau, code de ville]. Une ville absente ne produit rien (on n'invente pas).
+const ATLAS = { paris: [48.86, 2.35, 'Europe/Paris', 'PAR'], nantes: [47.22, -1.55, 'Europe/Paris', 'NTE'], rennes: [48.11, -1.68, 'Europe/Paris', 'RNS'], brest: [48.39, -4.49, 'Europe/Paris', 'BES'], lorient: [47.75, -3.37, 'Europe/Paris', 'LRT'], vannes: [47.66, -2.76, 'Europe/Paris', 'VNE'], bretagne: [48.2, -2.9, 'Europe/Paris', 'BZH'], lyon: [45.76, 4.84, 'Europe/Paris', 'LYS'], marseille: [43.3, 5.37, 'Europe/Paris', 'MRS'], bordeaux: [44.84, -0.58, 'Europe/Paris', 'BOD'], toulouse: [43.6, 1.44, 'Europe/Paris', 'TLS'], nice: [43.7, 7.27, 'Europe/Paris', 'NCE'], lille: [50.63, 3.06, 'Europe/Paris', 'LIL'], strasbourg: [48.58, 7.75, 'Europe/Paris', 'SXB'], montpellier: [43.61, 3.88, 'Europe/Paris', 'MPL'],
+  bruxelles: [50.85, 4.35, 'Europe/Brussels', 'BRU'], luxembourg: [49.61, 6.13, 'Europe/Luxembourg', 'LUX'], geneve: [46.2, 6.14, 'Europe/Zurich', 'GVA'], zurich: [47.37, 8.54, 'Europe/Zurich', 'ZRH'], londres: [51.51, -0.13, 'Europe/London', 'LON'], amsterdam: [52.37, 4.9, 'Europe/Amsterdam', 'AMS'], berlin: [52.52, 13.4, 'Europe/Berlin', 'BER'], madrid: [40.42, -3.7, 'Europe/Madrid', 'MAD'], barcelone: [41.39, 2.17, 'Europe/Madrid', 'BCN'], lisbonne: [38.72, -9.14, 'Europe/Lisbon', 'LIS'], rome: [41.9, 12.5, 'Europe/Rome', 'ROM'], milan: [45.46, 9.19, 'Europe/Rome', 'MIL'], tbilissi: [41.72, 44.79, 'Asia/Tbilisi', 'TBS'],
+  casablanca: [33.57, -7.59, 'Africa/Casablanca', 'CAS'], rabat: [34.02, -6.84, 'Africa/Casablanca', 'RBA'], marrakech: [31.63, -8.0, 'Africa/Casablanca', 'RAK'], alger: [36.75, 3.06, 'Africa/Algiers', 'ALG'], tunis: [36.81, 10.18, 'Africa/Tunis', 'TUN'], dakar: [14.72, -17.47, 'Africa/Dakar', 'DKR'], abidjan: [5.36, -4.01, 'Africa/Abidjan', 'ABJ'],
+  dubai: [25.2, 55.27, 'Asia/Dubai', 'DXB'], 'abu dhabi': [24.45, 54.38, 'Asia/Dubai', 'AUH'], doha: [25.29, 51.53, 'Asia/Qatar', 'DOH'], riyad: [24.71, 46.68, 'Asia/Riyadh', 'RUH'], beyrouth: [33.89, 35.5, 'Asia/Beirut', 'BEY'], singapour: [1.35, 103.82, 'Asia/Singapore', 'SIN'], tokyo: [35.68, 139.69, 'Asia/Tokyo', 'TYO'], 'hong kong': [22.32, 114.17, 'Asia/Hong_Kong', 'HKG'], sydney: [-33.87, 151.21, 'Australia/Sydney', 'SYD'],
+  montreal: [45.5, -73.57, 'America/Toronto', 'YMQ'], 'new york': [40.71, -74.01, 'America/New_York', 'NYC'], 'los angeles': [34.05, -118.24, 'America/Los_Angeles', 'LAX'], 'san francisco': [37.77, -122.42, 'America/Los_Angeles', 'SFO'], miami: [25.76, -80.19, 'America/New_York', 'MIA'] };
+const ville = x => ATLAS[String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim()];
+const heureA = (tz, mois) => +new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(new Date(Date.UTC(THIS, mois, 15, 12)));
+function entreDeuxVilles(A, B) {
+  const a = ville(A), b = ville(B); if (!a || !b) return null;
+  const r = Math.PI / 180, h = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2, km = 12742 * Math.asin(Math.sqrt(h));
+  const midi = m => (12 + heureA(b[2], m) - heureA(a[2], m) + 24) % 24, hiv = midi(0), ete = midi(6), dit = x => x === 12 ? 'midi' : x === 0 ? 'minuit' : x + ' h';
+  const note = hiv === 12 && ete === 12 ? `Même heure à ${A} et à ${B}.` : hiv === ete ? `Midi à ${A}, c'est ${dit(hiv)} à ${B}.` : `Midi à ${A}, c'est ${dit(ete)} à ${B} en juillet, ${dit(hiv)} en janvier.`;
+  const arr = km < 300 ? Math.round(km / 10) * 10 : Math.round(km / 50) * 50;
+  return { info: `ENVIRON ${fr(arr)} KM À VOL D'OISEAU`, note, trajet: `${a[3]} → ${b[3]}` };
+}
+// Renvoie la composition complétée : un champ laissé vide prend la valeur déduite des champs précédents.
+function complet(P0) {
+  const P = JSON.parse(JSON.stringify(P0)), Y = DATA[P.annee], moi = +P.moi, e = P.genre === 'f';
+  const autres = P.tribu.filter((t, i) => i !== moi && t.nom), g = P.lieuA && P.lieuB ? entreDeuxVilles(P.lieuA, P.lieuB) : null;
+  if (!P.accueil) { const A = autres.filter(t => +t.annee && +t.annee < Y.year).map(t => [t.nom, Y.year - t.annee]); if (A.length) P.accueil = `L'année de ton arrivée, ${A.map(([n, a], i) => i ? `${n} ses ${a} ans` : `${n} fêtait ses ${a} ans`).join(A.length > 2 ? ', ' : ' et ')}.`; }
+  if (!P.trajet && P.lieuA && P.lieuB) P.trajet = g ? g.trajet : `${P.lieuA} → ${P.lieuB}`;
+  if (!P.carteInfo && g) P.carteInfo = g.info;
+  if (!P.carteNote && g) P.carteNote = g.note;
+  if (!P.passagers) P.passagers = P.tribu.map((t, i) => !t.nom || (+t.annee && +P.anneeDepart && +t.annee > +P.anneeDepart) ? '' : i === moi ? (+P.anneeDepart && Y.year > +P.anneeDepart ? '' : 'toi') : t.nom).filter(Boolean).join(', ');
+  const proche = (autres.find(t => +t.annee) || autres[0] || {}).nom;
+  P.caps = [P.caps[0] || (e ? 'Moi, toute neuve' : 'Moi, tout neuf'), P.caps[1] || (proche ? `${proche} et moi` : ''), P.caps[2] || `Moi, aujourd'hui`];
+  P.messages = P.messages.map((m, i) => ({ ...m, de: m.de || (autres[i] || {}).nom || '' }));
+  return P;
+}
+
 // ---------- exemples fictifs du site public ----------
 const PRESETS = {
   camille: { prenom: 'Camille', annee: 2017, mois: 4, jour: '', heure: '', lieu: '', genre: 'f',
     tribu: [{ nom: 'Papa', detail: '', annee: '', icone: 'photo' }, { nom: 'Maman', detail: '', annee: '', icone: 'photo' }, { nom: 'Jeanne', detail: '2014 · piano', annee: 2014, icone: 'i-piano' }, { nom: 'Toi', detail: '2017 · batterie', annee: '', icone: 'i-drums' }],
-    moi: 3, accueil: `Ta grande sœur Jeanne, née en 2014, a fêté ses 3 ans l'année de ton arrivée.`, jalons: `2019 | Le déménagement à Lisbonne\n2023 | Ta première batterie`,
-    lieuA: 'Nantes', lieuB: 'Lisbonne', trajet: 'NTE → LIS', anneeDepart: '2019', passagers: 'Papa, Maman, Jeanne, toi', carteInfo: 'ENVIRON 1 100 KM · 2 H DE VOL', carteNote: `Midi à Nantes, c'est 11 h à Lisbonne.`,
-    caps: ['Moi, toute neuve', 'Jeanne et moi', `Moi, aujourd'hui`], souvenir: '', anecdote: '', clin: '', ref76: '',
-    messages: [{ de: 'Papa', t: '' }, { de: 'Maman', t: '' }, { de: 'Jeanne', t: '' }] },
+    moi: 3, accueil: '', jalons: `2019 | Le déménagement à Lisbonne\n2023 | Ta première batterie`,
+    lieuA: 'Nantes', lieuB: 'Lisbonne', trajet: '', anneeDepart: '2019', passagers: '', carteInfo: '', carteNote: '',
+    caps: ['', '', ''], souvenir: '', anecdote: '', clin: '', ref76: '',
+    messages: [{ de: '', t: '' }, { de: '', t: '' }, { de: '', t: '' }] },
   helene: { prenom: 'Hélène', annee: 1976, mois: 6, jour: '', heure: '', lieu: '', genre: 'f',
     tribu: [{ nom: 'Hélène', detail: '1976', annee: '', icone: 'photo' }, { nom: 'Marc', detail: 'ton mari', annee: '', icone: 'photo' }, { nom: 'Jeanne', detail: 'née en 2008 · au piano', annee: 2008, icone: 'i-piano' }, { nom: 'Paul', detail: 'né en 2011 · à la batterie', annee: 2011, icone: 'i-drums' }],
     moi: 0, accueil: '', jalons: `2008 | Naissance de Jeanne\n2011 | Naissance de Paul\n2015 | Le départ pour Montréal`,
-    lieuA: 'Lyon', lieuB: 'Montréal', trajet: 'LYS → YUL', anneeDepart: '2015', passagers: 'Hélène, Marc, Jeanne, Paul', carteInfo: 'PRÈS DE 6 000 KM · 7 H 30 DE VOL', carteNote: `En 1976, Montréal accueille les Jeux olympiques.`,
+    lieuA: 'Lyon', lieuB: 'Montréal', trajet: '', anneeDepart: '2015', passagers: '', carteInfo: '', carteNote: `En 1976, Montréal accueille les Jeux olympiques.`,
     caps: ['Moi, été 76', 'Chez nous', 'Nous quatre, ' + THIS], souvenir: '', anecdote: '', clin: '', ref76: '',
-    messages: [{ de: 'Marc', t: '' }, { de: 'Jeanne', t: '' }, { de: 'Paul', t: '' }] },
+    messages: [{ de: '', t: '' }, { de: '', t: '' }, { de: '', t: '' }] },
   vide: { prenom: '', annee: 1976, mois: '', jour: '', heure: '', lieu: '', genre: 'm',
     tribu: [0, 1, 2, 3].map(() => ({ nom: '', detail: '', annee: '', icone: 'photo' })), moi: 0, accueil: '', jalons: '',
     lieuA: '', lieuB: '', trajet: '', anneeDepart: '', passagers: '', carteInfo: '', carteNote: '', caps: ['', '', ''], souvenir: '', anecdote: '', clin: '', ref76: '',
@@ -686,6 +720,7 @@ const foot = (P, txt, n) => `<div class="foot"><span>Almanach composé pour ${es
 
 // ---------- gabarit 1 : le monde ----------
 function world(P) {
+  P = complet(P);
   const F = facts(P), Y = F.Y;
   const grid = (t, span, cols, o, n, tint) => `<div class="mod${tint ? ' tint' : ''}" style="grid-column:${span}${tint ? '' : ';padding-top:1mm'}"><span class="fig">Fig. ${n} · ${t}</span><div class="objs" style="grid-template-columns:repeat(${cols},1fr);align-content:start${cols === 1 ? ';gap:2mm' : ''}">${o.map(obj).join('')}</div></div>`;
   return `<section class="sheet ${Y.cls}" data-w="300" data-h="400" style="grid-template-rows:${Y.rows}">
@@ -705,6 +740,7 @@ function world(P) {
 // ---------- gabarit 2 : la petite histoire ----------
 const slotPhoto = (i, lab, sz) => PHOTOS[i] ? `<img class="ph" src="${PHOTOS[i]}" alt="" style="filter:var(--pf)">` : `<div class="slot"><div>${u('i-cam', `width:${sz}mm;height:${sz}mm;margin:0 auto 2mm`)}Photo ${i + 1}<br>${lab}</div></div>`;
 function family(P) {
+  P = complet(P);
   const F = facts(P), Y = F.Y, q = (v, alt) => v ? `<dd>${esc(v)}</dd>` : `<dd class="q">${alt || 'à compléter'}</dd>`;
   const mf = F.m !== '' && Y.monthFacts[F.m];
   const span = THIS - Y.year, pos = y => ((y - Y.year) / span * 100).toFixed(1);
@@ -719,7 +755,7 @@ function family(P) {
   const map = hasMap ? `<svg viewBox="0 0 220 92" style="width:100%;height:47mm"><rect width="220" height="92" rx="6" fill="var(--e)"/><path d="M30 54 Q110 -30 190 50" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round"/><g transform="translate(96 5) scale(.28)"><use href="#i-plane"/></g><g transform="translate(10 46) scale(.36)"><use href="#i-light"/></g><g transform="translate(174 44) scale(.36)"><use href="#i-tower"/></g><text x="12" y="89" font-family="Fraunces" font-weight="900" font-size="8" fill="var(--ink)">${esc(P.lieuA)}</text><text x="208" y="89" font-family="Fraunces" font-weight="900" font-size="8" fill="var(--ink)" text-anchor="end">${esc(P.lieuB)}</text><text x="110" y="42" font-family="DM Mono" font-size="4.6" fill="var(--ink)" text-anchor="middle">${esc(P.carteInfo)}</text>${wrapSvg(P.carteNote, 36).map((l, i) => `<text x="110" y="${55 + i * 10}" font-family="Caveat" font-weight="700" font-size="9" fill="var(--a)" text-anchor="middle">${esc(l)}</text>`).join('')}</svg>
     ${P.trajet ? `<div class="pass" style="margin:3mm 4mm 0 8mm;position:relative"><div class="m"><small>Carte d'embarquement · le grand départ</small><div class="rt">${esc(P.trajet.split('→')[0] || '')} <svg viewBox="0 0 100 40"><g transform="translate(0 -2)"><use href="#i-plane"/></g></svg> ${esc(P.trajet.split('→')[1] || '')}</div><div class="g"><div><small>Année</small><b>${esc(P.anneeDepart)}</b></div><div><small>Passagers</small><b>${esc(P.passagers)}</b></div><div><small>Siège</small><b>${F.age} ${esc(F.ini)}</b></div></div></div><div class="s"><small>Vol</small><b style="font:800 12pt var(--disp)">${esc(F.ini)}T ${Y.year}</b><div class="bc"></div></div></div>` : ''}`
     : `<div class="slot" style="height:70mm">Deux lieux qui comptent dans ta vie :<br>indique-les pour dessiner la carte</div>`;
-  const cmp = [['0 an', 'toi', `${F.age} ans`, `et ${F.age} tours de Soleil`], ...Y.compare, ...(F.days ? [['0 jour', 'sur Terre', `${fr(F.days)} jours`, `au ${NOW.toLocaleDateString('fr-FR')}`]] : [])];
+  const cmp = [[F.full ? `${+P.jour === 1 ? '1er' : +P.jour} ${MOIS[F.m]}` : F.m !== '' ? MOIS[F.m] : 'ton arrivée', F.full ? `un ${JOURS[F.full.getDay()]}` : F.m !== '' ? 'ton arrivée' : '', `${F.age} ans`, F.days ? `soit ${fr(F.days)} jours au ${NOW.toLocaleDateString('fr-FR')}` : `et ${F.age} tours de Soleil`], ...Y.compare];
   const pc = (i, ic) => { const g = P.messages[i] || {}; return `<div class="pcx" style="transform:rotate(${[-1.5, 1, -.8][i]}deg)"><div class="tx${g.t ? '' : ' ph0'}">${g.t ? esc(g.t) : `Le message de ${esc(g.de) || 'ton proche'} s'écrit ici…`}${g.de ? `\n<span style="display:block;text-align:right;padding-right:3mm">${esc(g.de)}</span>` : ''}</div><div class="st">${u(ic)}</div></div>`; };
   return `<section class="sheet ${Y.cls}" data-w="300" data-h="400" style="grid-template-rows:46mm 108mm 44mm 104mm 42mm 7mm;--pf:${Y.photoFilter}">
   <div class="head mod">${Y.arcs2}<div class="yr" style="font-size:118pt">${F.age}</div><div class="who"><small>La petite histoire de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${Y.year} → ${THIS} : ${F.age} tours de Soleil</em></div></div>
@@ -743,6 +779,7 @@ function wrapSvg(t, n) { const w = String(t || '').split(' '), out = []; let l =
 
 // ---------- gabarit 3 : édition petit coin (à lire un peu chaque jour) ----------
 function coin(P, land) {
+  P = complet(P);
   const F = facts(P), Y = F.Y, W = land ? 400 : 300, H = land ? 300 : 400, cols = land ? 5 : 3;
   const km = (F.age * 0.94).toFixed(1).replace('.', ',');
   const find = [`Le numéro du ticket de caisse : c'est ${F.m === '' ? 'ton année' : 'ton mois et ton année'}, suivi${F.m === '' ? 'e' : 's'} de ton initiale.`, `Ta place de cinéma : rang ${esc(F.ini)} comme ton prénom, place ${F.age} comme ton âge.`, `Combien de voiliers ou d'engins volants sur la planche ?`, `Quel timbre montre le plus petit exploit en jours ?`, `Quelle invention de la liste « pas encore là » est la plus proche de ta naissance ?`];
