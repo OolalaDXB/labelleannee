@@ -529,6 +529,7 @@ function entreDeuxVilles(A, B) {
   const arr = km < 300 ? Math.round(km / 10) * 10 : Math.round(km / 50) * 50;
   return { info: `ENVIRON ${fr(arr)} KM À VOL D'OISEAU`, note, trajet: `${a[3]} → ${b[3]}` };
 }
+const paysDe = P => String(P.pays || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
 // Renvoie la composition complétée : un champ laissé vide prend la valeur déduite des champs précédents.
 function complet(P0) {
   const P = JSON.parse(JSON.stringify(P0)), Y = DATA[P.annee], moi = +P.moi, e = P.genre === 'f';
@@ -560,7 +561,7 @@ const PRESETS = {
     messages: [{ de: '', t: '' }, { de: '', t: '' }, { de: '', t: '' }] },
   vide: { prenom: '', annee: 1976, mois: '', jour: '', heure: '', lieu: '', genre: 'm',
     tribu: [0, 1, 2, 3].map(() => ({ nom: '', detail: '', annee: '', icone: 'photo' })), moi: 0, accueil: '', jalons: '',
-    lieuA: '', lieuB: '', trajet: '', anneeDepart: '', passagers: '', carteInfo: '', carteNote: '', caps: ['', '', ''], souvenir: '', anecdote: '', clin: '', ref76: '',
+    lieuA: '', lieuB: '', trajet: '', anneeDepart: '', passagers: '', carteInfo: '', carteNote: '', pays: '', caps: ['', '', ''], souvenir: '', anecdote: '', clin: '', ref76: '',
     messages: [{ de: '', t: '' }, { de: '', t: '' }, { de: '', t: '' }] },
 };
 
@@ -647,7 +648,7 @@ function family(P) {
   <div class="mod" style="grid-column:1/6"><span class="fig">Fig. 4 · Deux ports d'attache</span>${map}</div>
   <div class="mod" style="grid-column:6/9"><span class="fig">Fig. 5 · La tribu</span><div class="tribe" style="margin-top:2mm">${mem(0)}${mem(1)}</div><svg viewBox="0 0 100 14" style="width:100%;height:7mm"><path d="M30 0 V7 H70 V0 M50 7 V14 M26 14 H74" fill="none" stroke="var(--ink)" stroke-width=".8"/></svg><div class="tribe">${mem(2)}${mem(3)}</div></div>
   <div class="mod" style="grid-column:9/13"><span class="fig">Fig. 6 · Depuis que tu es là</span><div class="cmp"><div class="h">${Y.year}</div><div></div><div class="h" style="text-align:left">${THIS}</div>${cmp.map(c => `<div><b>${c[0]}</b>${c[1]}</div><div class="ar">→</div><div><b>${c[2]}</b>${c[3]}</div>`).join('')}</div>
-    <div style="margin-top:3.5mm"><div class="sm"><b>Habitants sur Terre :</b> ${Y.popTxt} milliards à ta naissance, 8,2 aujourd'hui. Un point = 100 millions ; en couleur vive, ceux arrivés après toi.</div><div class="dots" style="margin-top:1.5mm">${'<i></i>'.repeat(Y.pop)}${'<i class="n"></i>'.repeat(82 - Y.pop)}</div></div></div>
+    <div style="margin-top:3.5mm"><div class="sm"><b>Habitants sur Terre :</b> ${Y.popTxt} milliards à ta naissance, 8,2 aujourd'hui. Un point = 100 millions ; en couleur vive, ceux arrivés après toi.</div><div class="dots" style="margin-top:1.5mm">${'<i></i>'.repeat(Y.pop)}${'<i class="n"></i>'.repeat(82 - Y.pop)}</div></div>${paysDe(P).length ? `<div class="sm" style="margin-top:2.5mm"><b>Déjà ${paysDe(P).length} pays visités :</b> ${paysDe(P).map(esc).join(', ')}.</div>` : ''}</div>
   <div class="mod" style="grid-column:1/-1"><span class="fig">Fig. 7 · Le courrier des proches</span><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;align-items:start">${pc(0, 'i-sun')}${pc(1, 'i-piano')}${pc(2, 'i-drums')}</div></div>
   ${foot(P, 'Contenu familial fourni par la famille · rien n\'est inventé', 'La petite histoire')}</section>`;
 }
@@ -686,7 +687,7 @@ function coin(P, land) {
 // ---------- formats : A4 (gabarits dédiés ci-dessous) et A3 (les planches 30 × 40 ramenées à 297 × 420) ----------
 const enA3 = html => html.replace('class="sheet ', 'class="sheet a3 ').replace('data-w="300" data-h="400"', 'data-w="297" data-h="420"');
 const liste = L => `<div class="evl">${L.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
-const corpsA4 = (haut, cartes) => `<div class="cbody" style="top:${haut}mm" data-cols="2" data-max="1.12" data-w="192" data-h="${297 - haut - 13}">${cartes.filter(Boolean).map(c => `<div class="cc">${c}</div>`).join('')}</div>`;
+const corpsA4 = (haut, cartes) => `<div class="cbody" style="top:${haut}mm" data-cols="2" data-max="1.12" data-w="192" data-h="${297 - haut - 19}">${cartes.filter(Boolean).map(c => `<div class="cc">${c}</div>`).join('')}</div>`;
 function mondeA4(P) {
   P = complet(P);
   const F = facts(P), Y = F.Y;
@@ -723,6 +724,7 @@ function histoireA4(P) {
     P.accueil || autres.length ? `<span class="fig">Ton comité d'accueil</span><div class="sm">${P.accueil ? esc(P.accueil) : autres.map(t => `<b>${esc(t.nom)}</b>${t.detail ? ' (' + esc(t.detail) + ')' : ''}`).join(' · ')}</div>` : '',
     `<span class="fig">La tribu</span><div class="trb">${P.tribu.map((t, i) => !t.nom ? '' : `<div>${t.icone === 'photo' ? (PHOTOS['t' + i] ? `<img src="${PHOTOS['t' + i]}" alt="">` : `<i class="slot"></i>`) : u(t.icone)}<b>${esc(t.nom)}</b><span>${esc(t.detail)}</span></div>`).join('')}</div>`,
     `<span class="fig">Ta vie, année après année</span>${liste(vie)}`,
+    paysDe(P).length ? `<span class="fig">Déjà ${paysDe(P).length} pays visités</span><div class="later">${paysDe(P).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '',
     P.lieuA && P.lieuB ? `<span class="fig">Tes deux ports d'attache</span><div class="obj">${u('i-light')}<div><b>${esc(P.lieuA)} ↔ ${esc(P.lieuB)}</b><span>${esc(P.carteNote)}${P.carteInfo ? ' (' + esc(P.carteInfo).toLowerCase() + ')' : ''}</span></div></div>${P.trajet ? `<div class="sm vol">${u('i-plane')}<b>${esc(P.trajet)}</b>${P.anneeDepart ? ' · ' + esc(P.anneeDepart) : ''}${P.passagers ? ' · ' + esc(P.passagers) : ''}</div>` : ''}` : '',
     `<span class="fig">Depuis que tu es là</span><div class="cmp"><div class="h">${Y.year}</div><div></div><div class="h" style="text-align:left">${THIS}</div>${[[F.m !== '' ? MOIS[F.m] : 'ton arrivée', '', `${F.age} ans`, F.days ? `soit ${fr(F.days)} jours` : `et ${F.age} tours de Soleil`], ...Y.compare].map(c => `<div><b>${c[0]}</b>${c[1]}</div><div class="ar">→</div><div><b>${c[2]}</b>${c[3]}</div>`).join('')}</div><div class="sm" style="margin-top:2mm"><b>Habitants sur Terre :</b> ${Y.popTxt} milliards à ta naissance, 8,2 aujourd'hui.</div>`,
     `<span class="fig">Souvenirs</span><span class="hand"${P.souvenir ? '' : ' style="opacity:.55"'}>${P.souvenir ? esc(P.souvenir) : 'Un souvenir de famille, en une phrase, s\'écrit ici.'}</span>${P.anecdote ? `<div class="sm" style="margin-top:1.5mm">${esc(P.anecdote)}</div>` : ''}`,
@@ -773,6 +775,7 @@ function form() {
   <details><summary>Jalons et lieux</summary>
     <p class="hint">Les champs laissés vides se remplissent tout seuls d'après ce que tu as écrit plus haut (valeur en gris). Écris dedans pour la remplacer.</p>
     <label for="f-jalons">Jalons de vie, un par ligne : année | texte</label><textarea id="f-jalons" data-k="jalons" style="min-height:84px">${v('jalons')}</textarea>
+    <label for="f-pays">Pays déjà visités, séparés par des virgules</label><textarea id="f-pays" data-k="pays" placeholder="France, Italie, Maroc…">${v('pays')}</textarea>
     <div class="row r2"><div><label for="f-lieuA">Lieu 1</label><input id="f-lieuA" data-k="lieuA" value="${v('lieuA')}"></div><div><label for="f-lieuB">Lieu 2</label><input id="f-lieuB" data-k="lieuB" value="${v('lieuB')}"></div></div>
     <div class="row r2"><div><label for="f-trajet">Trajet (A → B)</label><input id="f-trajet" data-k="trajet" value="${v('trajet')}"></div><div><label for="f-anneeDepart">Année du départ</label><input id="f-anneeDepart" data-k="anneeDepart" value="${v('anneeDepart')}"></div></div>
     <label for="f-passagers">Passagers</label><input id="f-passagers" data-k="passagers" value="${v('passagers')}">
