@@ -101,7 +101,7 @@ async function voir() {
   try {
     const d = await (await fetch(`/api/etat?c=${encodeURIComponent(c)}&k=${encodeURIComponent(k)}`)).json();
     $('#ref').textContent = d.ref ? 'Référence de commande : ' + d.ref + '. Garde cette page en favori pour retrouver ta commande.' : '';
-    if (d.statut === 'prete') { $('#l1').textContent = 'Ton fichier est prêt.'; $('#box').innerHTML = 'Format 30 × 40 cm, à imprimer à 100 %.<br>' + Array.from({ length: d.fichiers }, (_, i) => `<a class="cta" href="/api/etat?c=${encodeURIComponent(c)}&k=${encodeURIComponent(k)}&f=${i + 1}">Télécharger le PDF${d.fichiers > 1 ? ' ' + (i + 1) : ''}</a>`).join(''); return; }
+    if (d.statut === 'prete') { $('#l1').textContent = 'Ton fichier est prêt.'; $('#box').innerHTML = 'À imprimer à 100 %, sans mise à l’échelle.<br>' + Array.from({ length: d.fichiers }, (_, i) => `<a class="cta" href="/api/etat?c=${encodeURIComponent(c)}&k=${encodeURIComponent(k)}&f=${i + 1}">Télécharger le PDF${d.fichiers > 1 ? ' ' + (i + 1) : ''}</a>`).join(''); return; }
     if (d.statut === 'a_imprimer' || d.statut === 'chez_imprimeur') { $('#l1').textContent = 'Ta commande est enregistrée.'; $('#box').textContent = 'Ta planche part à l’impression. Elle est expédiée directement à l’adresse indiquée.'; return; }
     if (d.statut === 'erreur') { $('#l1').textContent = 'Ton paiement est bien reçu.'; $('#box').textContent = 'La fabrication de ta planche a rencontré un souci. Nous la relançons à la main et revenons vers toi par courriel.'; return; }
     if (d.statut === 'inconnue') { $('#l1').textContent = 'Commande introuvable.'; $('#box').textContent = 'Vérifie le lien reçu après le paiement.'; return; }

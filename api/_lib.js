@@ -7,8 +7,7 @@ const E = process.env;
 const SB = (E.SUPABASE_URL || 'https://ffmvwzkvkzgdgejdtfyu.supabase.co').replace(/\/$/, '');
 const SEAU = 'lba';
 
-export const ANNEES = [1976, 2017];            // à tenir aligné avec DATA dans app.js
-export const DEMOS = ['camille', 'helene'];
+export const DEMOS = { camille: 2017, helene: 1976 }; // exemples fictifs de l'atelier et leur année
 export const TPLS = ['monde', 'histoire', 'coinL', 'coinP'];
 export const FP = 3;                           // fond perdu des fichiers envoyés à l'imprimeur, en mm
 export const PRODUITS = {
@@ -35,6 +34,14 @@ export function planches(produit, tpl) {
 }
 
 // ---------- Supabase (REST, clé secrète côté serveur uniquement) ----------
+// Fiche d'une année publiée (lecture publique, même clé que le navigateur) ; null si l'année n'est pas ouverte.
+const CLE_PUBLIQUE = 'sb_publishable_PtGFveeino45ci6l30bSEw_TPu__oeg';
+export async function fiche(annee) {
+  if (!Number.isInteger(annee)) return null;
+  const r = await fetch(`${SB}/rest/v1/lba_annees?select=donnees&publiee=is.true&annee=eq.${annee}`, { headers: { apikey: CLE_PUBLIQUE } });
+  if (!r.ok) throw new Error(`base : ${r.status}`);
+  return (await r.json())[0]?.donnees ?? null;
+}
 const cle = () => ({ apikey: E.SUPABASE_SECRET_KEY, authorization: `Bearer ${E.SUPABASE_SECRET_KEY}` });
 async function ok(r, quoi) { if (!r.ok) throw new Error(`${quoi} : ${r.status} ${(await r.text()).slice(0, 200)}`); return r; }
 export async function table(requete, { method = 'GET', body, retour = true } = {}) {
@@ -80,7 +87,7 @@ async function navigateur() {
   const chromium = (await import('@sparticuz/chromium')).default;
   return puppeteer.launch({ args: chromium.args, executablePath: await chromium.executablePath(), headless: 'shell' });
 }
-// travaux : [{ P | demo, photos, tpl, fp }] ; renvoie un PDF (Buffer) par travail.
+// travaux : [{ P | demo, photos, tpl, fp, donnees }] ; renvoie un PDF (Buffer) par travail. Sans « donnees », la page utilise ses fiches de secours.
 export async function rendre(travaux) {
   PAGE_ATELIER ??= fs.readFileSync(path.join(process.cwd(), 'public', 'atelier', 'index.html'), 'utf8');
   const nav = await navigateur();
@@ -129,8 +136,9 @@ export async function traiter(id) {
   try {
     const photos = {};
     for (const k of c.photos) photos[k] = 'data:image/jpeg;base64,' + (await depot.prendre(cheminPhoto(id, k))).toString('base64');
-    const imprime = PRODUITS[c.produit].imprime;
-    const pdfs = await rendre(c.planches.map(tpl => ({ P: c.composition, photos, tpl, fp: imprime ? FP : 0 })));
+    const imprime = PRODUITS[c.produit].imprime, donnees = await fiche(c.composition.annee);
+    if (!donnees) throw new Error(`année ${c.composition.annee} non publiée`);
+    const pdfs = await rendre(c.planches.map(tpl => ({ P: c.composition, photos, tpl, fp: imprime ? FP : 0, donnees })));
     const fichiers = [];
     for (let i = 0; i < pdfs.length; i++) { const ch = `pdf/${id}/${i + 1}-${c.planches[i]}.pdf`; await depot.mettre(ch, pdfs[i], 'application/pdf'); fichiers.push(ch); }
     const etat = { fichiers, statut: 'prete', traitee_le: new Date().toISOString() };

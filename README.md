@@ -39,7 +39,8 @@ Les trois pages produites sont autonomes (polices et illustrations incluses).
 Projet `ffmvwzkvkzgdgejdtfyu`, partagé avec d'autres tables (`bd_*`) : tout ce qui appartient à La Belle Année porte le préfixe `lba_`.
 
 - `supabase/migrations/0001_lba_base.sql` (appliquée) : `lba_annees`, `lba_faits`, `lba_commandes`, et le dépôt de fichiers privé `lba`.
-- `supabase/seed.sql` : les années 1976 et 2017 extraites de `app.js` (pas encore chargées, le site lit toujours `app.js`).
+- `supabase/seed.sql` (chargé) : les fiches 1976 et 2017, exportées de `app.js` par `node supabase/seed.js`, qui affiche aussi leur empreinte pour comparer avec `select annee, md5(donnees::text) from lba_annees`.
+- Le site et le serveur lisent les fiches publiées dans `lba_annees` ; celles de `app.js` ne servent que de secours si la base est injoignable. Ouvrir une année = insérer sa fiche (même structure JSON) puis passer `publiee` à vrai, sans redéploiement. Une fiche contient des fragments HTML : seule la clé secrète peut écrire dans cette table.
 - `lba_commandes` n'a aucune règle d'accès public : seules les fonctions serveur y touchent, avec la clé secrète.
 
 ## Commande, paiement, impression

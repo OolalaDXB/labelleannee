@@ -13,11 +13,27 @@ const fr = n => n.toLocaleString('fr-FR');
 const ARCS76 = (o, c) => `<svg class="arcs" viewBox="0 0 100 100" style="${o}"><g fill="none" stroke-width="5"><circle cx="50" cy="50" r="47" stroke="var(--${c[0]})"/><circle cx="50" cy="50" r="41" stroke="var(--${c[1]})"/><circle cx="50" cy="50" r="35" stroke="var(--${c[2]})"/><circle cx="50" cy="50" r="29" stroke="var(--${c[3]})"/></g></svg>`;
 const ARCS17 = o => `<svg class="arcs" viewBox="0 0 100 100" style="opacity:.55;${o}"><g><circle cx="50" cy="50" r="46" fill="var(--e)"/><circle cx="22" cy="22" r="9" fill="var(--b)"/><circle cx="84" cy="30" r="5" fill="var(--a)"/><circle cx="70" cy="80" r="7" fill="var(--c)"/></g></svg>`;
 
+// Base documentaire : les fiches d'année publiées (table lba_annees, lecture publique). La clé ci-dessous est la clé publique du projet.
+const BASE = { url: 'https://ffmvwzkvkzgdgejdtfyu.supabase.co', cle: 'sb_publishable_PtGFveeino45ci6l30bSEw_TPu__oeg' };
+async function chargerAnnees() {
+  if (window.claude || !/^https?:$/.test(location.protocol)) return false; // hors du site : fiches de secours
+  try {
+    const r = await fetch(`${BASE.url}/rest/v1/lba_annees?select=annee,donnees&publiee=is.true&order=annee`, { headers: { apikey: BASE.cle } });
+    if (!r.ok) return false;
+    const L = await r.json(); if (!L.length) return false;
+    for (const k of Object.keys(DATA)) delete DATA[k];
+    for (const l of L) DATA[l.annee] = l.donnees;
+    return true;
+  } catch (err) { return false; }
+}
+// Phrase d'une fiche d'année : { defaut, cas: [{ de, a, texte }] } ; un cas s'applique si le mois de naissance (0 à 11) est connu et dans l'intervalle. {e} = accord.
+const dire = (s, m, e) => ((s.cas || []).find(c => m !== '' && m >= c.de && m <= c.a)?.texte ?? s.defaut).replaceAll('{e}', e);
+// Fiches d'année : uniquement des données (JSON), pour pouvoir vivre dans la base (table lba_annees). Celles-ci servent de secours hors ligne.
 const DATA = {
   1976: {
     year: 1976, cls: 'y76', rows: '58mm 50mm 127mm 73mm 36mm 7mm',
     arcs: ARCS76('', 'abcd'), arcs2: ARCS76('right:-30mm;top:-104mm', 'dcba'),
-    tagline: (m, e) => (m >= 5 && m <= 8) ? `Le monde tel qu'il tournait l'été de ta naissance` : `Le monde tel qu'il tournait l'année de ta naissance`,
+    tagline: { defaut: `Le monde tel qu'il tournait l'année de ta naissance`, cas: [{ de: 5, a: 8, texte: `Le monde tel qu'il tournait l'été de ta naissance` }] },
     events: [
       [0, 1, 31, 'i-concorde', '21 janvier', 'Concorde embarque ses premiers passagers'],
       [25, 1, 30, 'i-computer', '1er avril', 'Apple naît dans un garage de Californie'],
@@ -35,10 +51,10 @@ const DATA = {
       cols: [['Un robot sur Mars', `20 juillet : la sonde américaine Viking 1 se pose sur la planète rouge et envoie les premières photos prises depuis son sol.`],
         ['Un 10 sur 10', `18 juillet, Jeux de Montréal : Nadia Comaneci, 14 ans, obtient la première note parfaite de la gymnastique olympique. Le tableau, prévu pour trois chiffres, affiche 1.00.`],
         ['Tabarly, seul à bord', `29 juin : Éric Tabarly gagne la Transat anglaise sur Pen Duick VI, un voilier conçu pour quatorze équipiers.`]] },
-    newsHand: (m, e) => (m >= 5 && m <= 8) ? `Tu es né${e} en plein dedans : l'été où il n'a pas plu.` : `Ton année : celle de l'été où il n'a pas plu.`,
+    newsHand: { defaut: `Ton année : celle de l'été où il n'a pas plu.`, cas: [{ de: 5, a: 8, texte: `Tu es né{e} en plein dedans : l'été où il n'a pas plu.` }] },
     receipt: [['Baguette', '≈ 1,00 F'], ['Timbre pour une lettre', '0,80 F'], ['Litre de super', '≈ 2,00 F'], ['Place de cinéma', '≈ 9,00 F']],
     smic: [['SMIC horaire (1er juillet)', '8,58 F'], ['SMIC mensuel', '1 487 F']], tot: '8 BAGUETTES', rnote: 'Le timbre passe à 1,00 F le 2 août.<br>',
-    colB: () => `<div style="margin-top:6mm"><span class="fig">Fig. 4 · Dans le poste</span><div class="obj" style="align-items:flex-start">${u('i-tv', 'width:24mm;height:24mm')}<div><h2>Trois chaînes, pas une de plus</h2><span>TF1, Antenne 2, FR3. On regarde L'Île aux enfants, Les Jeux de 20 heures, Des chiffres et des lettres. En décembre arrive La Petite Maison dans la prairie. Pas de télécommande : on se lève pour changer de chaîne.</span></div></div></div>`,
+    colB: `<div style="margin-top:6mm"><span class="fig">Fig. 4 · Dans le poste</span><div class="obj" style="align-items:flex-start">${u('i-tv', 'width:24mm;height:24mm')}<div><h2>Trois chaînes, pas une de plus</h2><span>TF1, Antenne 2, FR3. On regarde L'Île aux enfants, Les Jeux de 20 heures, Des chiffres et des lettres. En décembre arrive La Petite Maison dans la prairie. Pas de télécommande : on se lève pour changer de chaîne.</span></div></div></div>`,
     ticket: ['Cinéma · séance de 20 h 30', 'Les Dents de la mer', '≈ 9 F'],
     cinema: `<div class="bars" style="margin-top:5mm"><div>Les Dents de la mer<i style="width:100%">6,3 millions d'entrées</i></div><div>L'Aile ou la Cuisse<i style="width:93%;background:var(--d)">5,8 millions</i></div><div>À nous les petites Anglaises !<i style="width:91%;background:var(--c)">5,7 millions</i></div></div><div class="sm" style="margin-top:1.5mm;opacity:.75">Les trois films les plus vus en France en 1976.</div>`,
     songs: [['Claude François', 'Cette année-là'], ['ABBA', 'Dancing Queen'], ['Joe Dassin', 'Il était une fois nous deux'], ['Michel Sardou', `Je vais t'aimer`], ['Jeanette', 'Porque te vas'], ['Boney M.', 'Daddy Cool']],
@@ -58,7 +74,7 @@ const DATA = {
   2017: {
     year: 2017, cls: 'y17', rows: '58mm 50mm 138mm 62mm 36mm 7mm',
     arcs: ARCS17(''), arcs2: ARCS17('right:-30mm;top:-104mm'),
-    tagline: (m, e) => `Tout ce qui se passait sur Terre l'année où tu es arrivé${e}`,
+    tagline: { defaut: `Tout ce qui se passait sur Terre l'année où tu es arrivé{e}` },
     events: [
       [0, 1, 30, 'i-sail', '19 janvier', `Le Cléac'h gagne le Vendée Globe`],
       [16.6, 1, 30, 'i-console', '3 mars', 'Une console qui se joue partout'],
@@ -77,11 +93,11 @@ const DATA = {
       cols: [[`Sept planètes d'un coup`, `22 février : des astronomes annoncent sept planètes de la taille de la Terre autour d'une petite étoile, TRAPPIST-1.`],
         ['Paris aura les Jeux', `13 septembre : c'est officiel, les Jeux olympiques de 2024 auront lieu à Paris. Tu avais 6 ou 7 ans quand ils ont eu lieu.`],
         ['Adieu, Cassini', `15 septembre : après treize ans autour de Saturne, la sonde plonge dans la planète.`]] },
-    newsHand: (m, e) => (m !== '' && m <= 4) ? `Pendant que tu apprenais à tenir ta tête, un Français flottait à 400 km au-dessus de toi.` : `Ton année : celle où un Français est revenu de l'espace avec son saxophone.`,
+    newsHand: { defaut: `Ton année : celle où un Français est revenu de l'espace avec son saxophone.`, cas: [{ de: 0, a: 4, texte: `Pendant que tu apprenais à tenir ta tête, un Français flottait à 400 km au-dessus de toi.` }] },
     receipt: [['Baguette', '0,87 €'], ['Place de cinéma (moyenne)', '6,59 €'], [`Litre d'essence`, '≈ 1,38 €'], ['Timbre vert', '0,73 €'], ['La console de mars', '≈ 300 €']],
     smic: [['SMIC horaire', '9,76 €']], tot: '11 BAGUETTES', rnote: '',
-    colB: P => { const bag = (n, f) => `<svg viewBox="0 0 220 14" style="width:100%;height:5.5mm"><g fill="var(--${f})" stroke="var(--ink)" stroke-width="1">${Array.from({ length: n }, (_, i) => `<rect x="${(2 + i * 19.6).toFixed(1)}" y="2" width="16" height="10" rx="5"/>`).join('')}</g></svg>`;
-      return `<div style="margin-top:6mm"><span class="fig">Fig. 4 · Une heure de travail, en baguettes</span><div class="sm" style="font-size:8pt"><b>2017, ton année : 11</b></div>${bag(11, 'b')}<div class="sm" style="font-size:8pt;margin-top:1mm"><b>1976${P.ref76 ? ', ' + esc(P.ref76) : ''} : 8</b></div>${bag(8, 'e')}<span class="hand" style="margin-top:1.5mm">Le pain coûte moins d'efforts qu'en 1976.</span><div class="sm" style="margin-top:2mm">En 1976, tout se payait en francs : la baguette valait à peu près une pièce de 1 F.</div></div>`; },
+    colB: (() => { const bag = (n, f) => `<svg viewBox="0 0 220 14" style="width:100%;height:5.5mm"><g fill="var(--${f})" stroke="var(--ink)" stroke-width="1">${Array.from({ length: n }, (_, i) => `<rect x="${(2 + i * 19.6).toFixed(1)}" y="2" width="16" height="10" rx="5"/>`).join('')}</g></svg>`;
+      return `<div style="margin-top:6mm"><span class="fig">Fig. 4 · Une heure de travail, en baguettes</span><div class="sm" style="font-size:8pt"><b>2017, ton année : 11</b></div>${bag(11, 'b')}<div class="sm" style="font-size:8pt;margin-top:1mm"><b>1976{ref76} : 8</b></div>${bag(8, 'e')}<span class="hand" style="margin-top:1.5mm">Le pain coûte moins d'efforts qu'en 1976.</span><div class="sm" style="margin-top:2mm">En 1976, tout se payait en francs : la baguette valait à peu près une pièce de 1 F.</div></div>`; })(),
     ticket: ['Cinéma · séance du mercredi', 'Coco', 'sortie le 29 novembre'],
     cinema: `<div style="display:flex;align-items:flex-end;gap:1.5mm;margin-top:5mm;text-align:center;font-size:7pt;line-height:1.15"><div style="flex:1">Star Wars : Les Derniers Jedi<div style="height:11mm;background:var(--d);color:#fff;font:800 13pt/11mm Outfit;margin-top:1mm;border-radius:1mm 1mm 0 0">2</div></div><div style="flex:1">Moi, moche et méchant 3<br><b>5,6 millions</b><div style="height:17mm;background:var(--a);color:#fff;font:800 15pt/17mm Outfit;margin-top:1mm;border-radius:1mm 1mm 0 0">1</div></div><div style="flex:1">Raid dingue<br><b>4,6 millions</b><div style="height:7mm;background:var(--c);color:#fff;font:800 11pt/7mm Outfit;margin-top:1mm;border-radius:1mm 1mm 0 0">3</div></div></div><div class="sm" style="margin-top:1.5mm;opacity:.75">Le podium des films les plus vus en France en 2017.</div>`,
     songs: [['Luis Fonsi', 'Despacito'], ['Ed Sheeran', 'Shape of You'], ['J Balvin, Willy William', 'Mi Gente'], ['Bigflo & Oli', 'Dommage'], ['Orelsan', 'Basique'], ['Vianney', `Je m'en vais`]],
@@ -154,12 +170,12 @@ function world(P) {
   const F = facts(P), Y = F.Y;
   const grid = (t, span, cols, o, n, tint) => `<div class="mod${tint ? ' tint' : ''}" style="grid-column:${span}${tint ? '' : ';padding-top:1mm'}"><span class="fig">Fig. ${n} · ${t}</span><div class="objs" style="grid-template-columns:repeat(${cols},1fr);align-content:start${cols === 1 ? ';gap:2mm' : ''}">${o.map(obj).join('')}</div></div>`;
   return `<section class="sheet ${Y.cls}" data-w="300" data-h="400" style="grid-template-rows:${Y.rows}">
-  <div class="head mod">${Y.arcs}<div class="yr">${Y.year}</div><div class="who"><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${Y.tagline(F.m, F.e)}</em></div>
+  <div class="head mod">${Y.arcs}<div class="yr">${Y.year}</div><div class="who"><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${dire(Y.tagline, F.m, F.e)}</em></div>
   <div class="badge"><svg viewBox="0 0 100 100" width="100%" height="100%"><use href="#i-burst"/></svg><div>Édition unique<b>${F.age} ans</b>${F.m === '' ? 'en ' + THIS : MOIS[F.m] + ' ' + THIS}</div></div></div>
   ${frise(Y, F, 1)}
   <div class="mod" style="grid-column:1/5"><span class="fig">Fig. 2 · La une réinventée</span><div class="news"><div class="mast">${Y.news.mast}</div><div class="dl"><span>Édition ${F.m === '' ? 'spéciale' : 'de ' + MOIS[F.m] + ' ' + Y.year}</span><span>Tirage : 1 exemplaire</span></div><h3>${Y.news.h}</h3><svg class="pic" viewBox="0 0 100 100"><use href="#${Y.news.pic}"/></svg><p>${Y.news.p}</p><div class="cols">${Y.news.cols.map(c => `<div><h4>${c[0]}</h4><p>${c[1]}</p></div>`).join('')}</div></div>
-  <div style="margin-top:5mm"><span class="hand" style="font-size:14pt">${Y.newsHand(F.m, F.e)}</span></div></div>
-  <div class="mod" style="grid-column:5/9"><span class="fig">Fig. 3 · Dans le porte-monnaie</span>${receipt(Y, F)}${Y.colB(P)}</div>
+  <div style="margin-top:5mm"><span class="hand" style="font-size:14pt">${dire(Y.newsHand, F.m, F.e)}</span></div></div>
+  <div class="mod" style="grid-column:5/9"><span class="fig">Fig. 3 · Dans le porte-monnaie</span>${receipt(Y, F)}${Y.colB.replace('{ref76}', P.ref76 ? ', ' + esc(P.ref76) : '')}</div>
   <div class="mod" style="grid-column:9/13"><span class="fig">Fig. 5 · Au cinéma</span>${ticket(Y, F)}${Y.cinema}<div style="margin-top:6mm"><span class="fig">Fig. 6 · La bande-son</span>${songs(Y)}${Y.songHand ? `<span class="hand" style="margin-top:2.5mm">${Y.songHand}</span>` : ''}</div>${Y.colC}</div>
   ${grid(Y.lowL[0], Y.lowL[1], Y.lowL[2], Y.lowL[3], 7, true)}${grid(Y.lowR[0], Y.lowR[1], Y.lowR[2], Y.lowR[3], 8, false)}
   <div class="mod" style="grid-column:1/8"><span class="fig">Fig. 9 · Les exploits, en timbres</span>${stamps(Y)}</div>
@@ -266,7 +282,7 @@ function form() {
     <div><label for="f-genre">Accord</label><select id="f-genre" data-k="genre">${opt('m', 'né', P.genre)}${opt('f', 'née', P.genre)}</select></div></div>
     <div class="row r2"><div><label for="f-heure">Heure</label><input id="f-heure" data-k="heure" value="${v('heure')}" placeholder="7 h 40"></div>
     <div><label for="f-lieu">Ville de naissance</label><input id="f-lieu" data-k="lieu" value="${v('lieu')}"></div></div>
-    <p class="hint">Base disponible dans ce prototype : 1976 et 2017. Chaque nouvelle année demande sa fiche de faits vérifiés.</p>
+    <p class="hint">Années ouvertes : ${Object.keys(DATA).join(', ')}. Chaque nouvelle année demande sa fiche de faits vérifiés.</p>
   </fieldset>
   <details open><summary>La tribu</summary>
     ${P.tribu.map((t, i) => `<div class="row r4"><div><label for="t-n${i}">${i < 2 ? 'Haut' : 'Bas'} ${i % 2 + 1}</label><input id="t-n${i}" data-t="${i}" data-k="nom" value="${esc(t.nom)}" placeholder="Prénom"></div><div><label for="t-d${i}">Détail</label><input id="t-d${i}" data-t="${i}" data-k="detail" value="${esc(t.detail)}"></div><div><label for="t-a${i}">Né en</label><input id="t-a${i}" data-t="${i}" data-k="annee" inputmode="numeric" value="${esc(t.annee)}"></div><div><label for="t-i${i}">Image</label><select id="t-i${i}" data-t="${i}" data-k="icone">${ICONS.map(c => opt(c[0], c[1], t.icone)).join('')}</select></div></div><div class="tph"><label for="t-p${i}">Photo de ${esc(t.nom) || 'ce proche'} (portrait, utilisée si Image = Photo)</label><input id="t-p${i}" type="file" accept="image/*" data-p="t${i}"></div>`).join('')}
@@ -375,8 +391,9 @@ async function commander() {
 document.addEventListener('change', e => { if (e.target.id === 'produit' || e.target.id === 'bat') offres(); });
 
 // ---------- rendu d'impression (appelé par le serveur, voir api/_lib.js) ----------
-window.rendu = async ({ P, demo, photos, tpl, fp }) => {
+window.rendu = async ({ P, demo, photos, tpl, fp, donnees }) => {
   P = demo ? PRESETS[demo] : P;
+  if (P && donnees) DATA[P.annee] = donnees; // fiche lue dans la base par le serveur
   if (!P || !DATA[P.annee] || !TPL[tpl]) throw new Error('composition inconnue');
   S = { tpl, P: Object.assign(JSON.parse(JSON.stringify(PRESETS.vide)), JSON.parse(JSON.stringify(P))) };
   for (const k in PHOTOS) delete PHOTOS[k]; Object.assign(PHOTOS, photos || {});
@@ -394,6 +411,7 @@ function start(d) {
   if (SITE && !(d && d.P)) { try { d = JSON.parse(localStorage.getItem('lba')); } catch (err) {} }
   if (d && d.P && DATA[d.P.annee] && Array.isArray(d.P.tribu) && Array.isArray(d.P.messages) && Array.isArray(d.P.caps)) S = { tpl: TPL[d.tpl] ? d.tpl : 'coinL', P: d.P };
   form(); tabs(); draw();
+  chargerAnnees().then(ok => { if (!ok) return; if (!DATA[S.P.annee]) S.P.annee = +Object.keys(DATA).at(-1); form(); draw(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
   if (SITE) { $('#cmd').hidden = false; fetch('/api/commande').then(r => r.json()).then(o => { OFFRE = o; offres(); }).catch(() => { $('#cmd').hidden = true; }); }
   else if (window.self === window.top) $('#print').hidden = false;

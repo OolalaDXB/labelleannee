@@ -1,6 +1,6 @@
 // GET : l'offre (prix, port, commandes ouvertes ou non). POST : crée la commande et la session de paiement.
 import crypto from 'node:crypto';
-import { ANNEES, PAYS, PORT, PRODUITS, cheminPhoto, depot, json, maj, origine, ouvert, planches, stripe, table } from './_lib.js';
+import { PAYS, PORT, PRODUITS, cheminPhoto, depot, fiche, json, maj, origine, ouvert, planches, stripe, table } from './_lib.js';
 
 export function GET() {
   return json({ ouvert: ouvert(), port: PORT, pays: PAYS, prix: Object.fromEntries(Object.entries(PRODUITS).map(([k, p]) => [k, p.prix])) });
@@ -16,8 +16,9 @@ export async function POST(request) {
   let d; try { d = JSON.parse(brut); } catch { return refus('Commande illisible.'); }
   const P = d.composition, pr = PRODUITS[d.produit], pl = pr && planches(d.produit, d.tpl);
   if (!pl) return refus('Ce format ne correspond pas à la planche affichée.');
-  if (!P || typeof P !== 'object' || !ANNEES.includes(P.annee) || !tableau(P.tribu, 4) || !tableau(P.messages, 3) || !Array.isArray(P.caps) || P.caps.length !== 3 || JSON.stringify(P).length > 40_000) return refus('Cette planche ne peut pas être commandée en l\'état.');
+  if (!P || typeof P !== 'object' || !Number.isInteger(P.annee) || !tableau(P.tribu, 4) || !tableau(P.messages, 3) || !Array.isArray(P.caps) || P.caps.length !== 3 || JSON.stringify(P).length > 40_000) return refus('Cette planche ne peut pas être commandée en l\'état.');
   if (!String(P.prenom || '').trim()) return refus('Il manque le prénom.');
+  try { if (!await fiche(P.annee)) return refus('Cette année n\'est pas encore ouverte.'); } catch { return refus('La commande n\'a pas pu être créée. Réessaie dans un instant.', 502); }
   const photos = Object.entries(d.photos || {});
   if (photos.length > 7 || photos.some(([k, v]) => !/^t?[0-3]$/.test(k) || typeof v !== 'string' || !v.startsWith('data:image/jpeg;base64,'))) return refus('Une photo n\'a pas pu être lue.');
 

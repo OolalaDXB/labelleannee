@@ -7,6 +7,10 @@ import assert from 'node:assert/strict';
 Object.assign(process.env, { SUPABASE_URL: 'https://sb.test', SUPABASE_SECRET_KEY: 'sk', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x', GELATO_API_KEY: 'g', GELATO_UID_PORTRAIT: 'uid-portrait', GELATO_UID_PAYSAGE: 'uid-paysage', SITE_URL: 'https://site.test' });
 process.env.CHROME_PATH ||= '/usr/bin/google-chrome';
 
+// fiches d'année telles que la base les sert, avec une marque pour prouver que le PDF vient bien de la base
+const moteur = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8').split('// ===================== interface')[0];
+const FICHES = JSON.parse(JSON.stringify(new Function('window', 'location', moteur + ';return DATA')({}, { protocol: 'file:' })));
+FICHES[2017].news.h = 'Titre venu de la base';
 const lignes = new Map(), fichiers = new Map(), appels = [];
 const rep = (o, status = 200) => new Response(typeof o === 'string' || o instanceof Uint8Array ? o : JSON.stringify(o), { status });
 globalThis.fetch = async (url, o = {}) => {
@@ -17,6 +21,7 @@ globalThis.fetch = async (url, o = {}) => {
     if (m === 'GET') return rep(l ? [l] : []);
     if (m === 'PATCH') { if (!l || (st && l.statut !== st.slice(3))) return rep([]); Object.assign(l, JSON.parse(o.body)); return rep([l]); }
   }
+  if (u.host === 'sb.test' && u.pathname === '/rest/v1/lba_annees') { const y = u.searchParams.get('annee').slice(3); return rep(FICHES[y] ? [{ donnees: FICHES[y] }] : []); }
   if (u.host === 'sb.test' && u.pathname.startsWith('/storage/v1/object/sign/lba/')) return rep({ signedURL: '/object/sign/lba/' + u.pathname.slice(28) + '?token=t' });
   if (u.host === 'sb.test' && u.pathname.startsWith('/storage/v1/object/lba')) {
     const ch = u.pathname.slice(23);

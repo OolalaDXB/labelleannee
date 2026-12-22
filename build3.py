@@ -147,6 +147,7 @@ addEventListener('resize', () => soon(all));
 function start(d) {{
   if (d && d.annee && DATA[d.annee]) {{ H = {{ prenom: String(d.prenom || ''), annee: d.annee }}; $('#h-prenom').value = H.prenom; $('#h-annee').value = H.annee; }}
   all(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  chargerAnnees().then(ok => {{ if (!ok) return; const Y = Object.keys(DATA).reverse(); if (!DATA[H.annee]) H.annee = +Y[0]; $('#h-annee').innerHTML = Y.map(y => `<option${{+y === H.annee ? ' selected' : ''}}>${{y}}</option>`).join(''); all(); }});
 }}
 window.claude?.hot?.snapshot?.(() => H);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {{}});
@@ -176,7 +177,7 @@ async function voir() {{
   try {{
     const d = await (await fetch(`/api/etat?c=${{encodeURIComponent(c)}}&k=${{encodeURIComponent(k)}}`)).json();
     $('#ref').textContent = d.ref ? 'Référence de commande : ' + d.ref + '. Garde cette page en favori pour retrouver ta commande.' : '';
-    if (d.statut === 'prete') {{ $('#l1').textContent = 'Ton fichier est prêt.'; $('#box').innerHTML = 'Format 30 × 40 cm, à imprimer à 100 %.<br>' + Array.from({{ length: d.fichiers }}, (_, i) => `<a class="cta" href="/api/etat?c=${{encodeURIComponent(c)}}&k=${{encodeURIComponent(k)}}&f=${{i + 1}}">Télécharger le PDF${{d.fichiers > 1 ? ' ' + (i + 1) : ''}}</a>`).join(''); return; }}
+    if (d.statut === 'prete') {{ $('#l1').textContent = 'Ton fichier est prêt.'; $('#box').innerHTML = 'À imprimer à 100 %, sans mise à l’échelle.<br>' + Array.from({{ length: d.fichiers }}, (_, i) => `<a class="cta" href="/api/etat?c=${{encodeURIComponent(c)}}&k=${{encodeURIComponent(k)}}&f=${{i + 1}}">Télécharger le PDF${{d.fichiers > 1 ? ' ' + (i + 1) : ''}}</a>`).join(''); return; }}
     if (d.statut === 'a_imprimer' || d.statut === 'chez_imprimeur') {{ $('#l1').textContent = 'Ta commande est enregistrée.'; $('#box').textContent = 'Ta planche part à l’impression. Elle est expédiée directement à l’adresse indiquée.'; return; }}
     if (d.statut === 'erreur') {{ $('#l1').textContent = 'Ton paiement est bien reçu.'; $('#box').textContent = 'La fabrication de ta planche a rencontré un souci. Nous la relançons à la main et revenons vers toi par courriel.'; return; }}
     if (d.statut === 'inconnue') {{ $('#l1').textContent = 'Commande introuvable.'; $('#box').textContent = 'Vérifie le lien reçu après le paiement.'; return; }}
