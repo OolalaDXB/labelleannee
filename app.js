@@ -208,7 +208,8 @@ const embleme = (v, mm, cls) => { const T = '#1E4F5C', O = '#C9573A', M = '#E2A9
   const arcs = (cx, cy, R) => `<g fill="none" stroke="${T}" stroke-width="${b ? 5.6 : 6.2}">${R.map(r => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`).join('')}</g>`;
   const filets = (cx, cy, R) => b ? `<circle cx="${cx}" cy="${cy}" r="${cy === 56 ? 10 : 6.5}" fill="${O}"/>` : `<g fill="none" stroke-width="1.7">${R.map((r, i) => `<circle cx="${cx}" cy="${cy}" r="${r}" stroke="${i % 2 ? M : O}"/>`).join('')}</g>`;
   return `<svg class="${cls || 'lg'}" viewBox="0 0 100 100"${mm ? ` style="width:${mm}mm;height:${mm}mm"` : ''} aria-hidden="true"><defs><clipPath id="${id}"><rect width="100" height="100" rx="13"/></clipPath></defs><g clip-path="url(#${id})"><rect width="100" height="100" fill="${F}"/>${arcs(50, 56, [24, 35, 46, 57, 68])}${filets(50, 56, [29.5, 40.5, 51.5])}${b ? '' : `<circle cx="50" cy="56" r="17" fill="${M}"/><circle cx="50" cy="56" r="9.5" fill="${O}"/>`}<circle cx="0" cy="100" r="50" fill="${F}"/><circle cx="100" cy="100" r="50" fill="${F}"/>${arcs(0, 100, [13, 24, 35, 46])}${arcs(100, 100, [13, 24, 35, 46])}${filets(0, 100, [18.5, 29.5, 40.5])}${filets(100, 100, [18.5, 29.5, 40.5])}</g>${b ? `<rect x=".6" y=".6" width="98.8" height="98.8" rx="12.6" fill="none" stroke="${T}" stroke-width="1.2"/>` : ''}</svg>`; };
-const foot = (P, txt, n) => `<div class="foot"><span>${embleme(P.embleme, 6.5)}Almanach composé pour ${esc(P.prenom) || '…'} · exemplaire unique</span><span>${txt}</span><span>${n}</span></div>`;
+// Pied de planche : la marque à gauche (emblème + nom), le destinataire et la mention au centre, la face à droite.
+const foot = (P, txt, n) => `<div class="foot"><span class="mq">${embleme(P.embleme, 6.5)}<b>La Belle Année<i>.</i></b></span><span>Pour ${esc(P.prenom) || '…'} · ${txt}</span><span>${n}</span></div>`;
 
 // ---------- gabarit 1 : le monde ----------
 function world(P) {
@@ -309,7 +310,7 @@ function mondeA4(P) {
   P = complet(P);
   const F = facts(P), Y = F.Y, T = k => !Array.isArray(P.themes) || !P.themes.length || P.themes.includes(k);
   return `<section class="sheet coin a4 ${Y.cls}" data-w="210" data-h="297">
-  <div class="chead"><div class="yr">${Y.year}</div><div><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${dire(Y.tagline, F.m, F.e)}</em></div><div class="tag">${F.age} ans<br>${F.m === '' ? THIS : MOIS[F.m] + ' ' + THIS}</div>${embleme(P.embleme, 17)}</div>
+  <div class="chead"><div class="yr">${Y.year}</div><div><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${dire(Y.tagline, F.m, F.e)}</em></div><div class="tag">${F.age} ans<br>${F.m === '' ? THIS : MOIS[F.m] + ' ' + THIS}</div></div>
   ${corpsA4(42, [
     `<span class="fig">L'année en douze mois</span>${liste([...Y.events].sort((a, b) => quand(a[4]) - quand(b[4])).map(e => [e[4], e[5]]))}`,
     `<span class="fig">${Y.news.mast}</span><div class="une"><h2>${Y.news.h}</h2>${u(Y.news.pic)}<p>${Y.news.p}</p></div><span class="hand" style="margin-top:1.5mm">${dire(Y.newsHand, F.m, F.e)}</span>`,
@@ -333,7 +334,7 @@ function histoireA4(P) {
   const autres = P.tribu.filter((t, i) => t.nom && i !== +P.moi);
   const pola = (i, lab) => `<div class="pola"><i class="tape"></i>${slotPhoto(i, lab, 8)}<u>${esc(P.caps[i])}</u></div>`;
   return `<section class="sheet coin a4 ${Y.cls}" data-w="210" data-h="297" style="--pf:${Y.photoFilter}">
-  <div class="chead"><div class="yr">${Y.year}</div><div><small>La petite histoire de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${F.age} ans en ${THIS}, ${F.age} tours de Soleil</em></div><div class="tag">N° ${esc(F.num)}</div>${embleme(P.embleme, 17)}</div>
+  <div class="chead"><div class="yr">${Y.year}</div><div><small>La petite histoire de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${F.age} ans en ${THIS}, ${F.age} tours de Soleil</em></div><div class="tag">N° ${esc(F.num)}</div></div>
   <div class="alb">${pola(0, 'bébé, ' + Y.year)}${pola(1, 'un lieu, un proche')}${pola(2, `aujourd'hui`)}</div>
   ${corpsA4(96, [
     `<span class="fig">Fiche d'arrivée</span><div class="idc"><div class="top"><span>Bienvenue sur Terre</span><span>N° ${esc(F.num)}</span></div><dl><dt>Prénom</dt>${q(P.prenom)}<dt>Né${F.e} ${F.full ? 'le' : 'en'}</dt><dd>${F.date}</dd>${F.full ? `<dt>Un</dt><dd>${JOURS[F.full.getDay()]}</dd>` : ''}<dt>À l'heure</dt>${q(P.heure)}<dt>Dans la ville de</dt>${q(P.lieu)}</dl></div>`,
