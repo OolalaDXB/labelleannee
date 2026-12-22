@@ -26,7 +26,7 @@ html = f'''<!DOCTYPE html>
 {defs}
 <div class="app">
   <aside class="side">
-    <h1><a href="/" style="color:inherit;text-decoration:none"><svg class="lgs" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="lbas"><rect x="2" y="2" width="44" height="44" rx="10"/></clipPath></defs><g clip-path="url(#lbas)"><rect width="48" height="48" fill="#3B2A1C"/><g fill="none" stroke-width="3.4"><circle cx="24" cy="41" r="32" stroke="#E8A82A"/><circle cx="24" cy="41" r="26" stroke="#FBF8F1"/><circle cx="24" cy="41" r="20" stroke="#3FA796"/><circle cx="24" cy="41" r="7.5" stroke="#FBF8F1"/></g><circle cx="25.52" cy="27.08" r="3.5" fill="#D9622B"/><rect y="41" width="48" height="7" fill="#3B2A1C"/></g></svg>La Belle Année</a></h1>
+    <h1><a href="/" style="color:inherit;text-decoration:none">La Belle Année</a></h1>
     <p class="hint" style="margin:0 0 6px;text-transform:uppercase;letter-spacing:.14em;font-family:'DM Mono',monospace">L'atelier</p>
     <p class="lead">Remplis, la planche se compose en direct. Rien n'est inventé : un champ vide laisse un emplacement visible.</p>
     <div class="btns"><button class="btn" data-preset="camille">Exemple 2017</button><button class="btn" data-preset="helene">Exemple 1976</button>{FAMBTN}<button class="btn" data-preset="vide">Tout vider</button></div>

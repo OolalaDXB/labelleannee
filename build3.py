@@ -25,7 +25,7 @@ html = f'''<!DOCTYPE html>
 <body class="lp">
 {defs}
 <header class="nav"><div class="in">
-  <a class="logo" href="#haut"><svg class="lgs" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="lbas"><rect x="2" y="2" width="44" height="44" rx="10"/></clipPath></defs><g clip-path="url(#lbas)"><rect width="48" height="48" fill="#3B2A1C"/><g fill="none" stroke-width="3.4"><circle cx="24" cy="41" r="32" stroke="#E8A82A"/><circle cx="24" cy="41" r="26" stroke="#FBF8F1"/><circle cx="24" cy="41" r="20" stroke="#3FA796"/><circle cx="24" cy="41" r="7.5" stroke="#FBF8F1"/></g><circle cx="25.52" cy="27.08" r="3.5" fill="#D9622B"/><rect y="41" width="48" height="7" fill="#3B2A1C"/></g></svg>La Belle Année<i>.</i></a>
+  <a class="logo" href="#haut">La Belle Année<i>.</i></a>
   <nav><a href="#planches">Les planches</a><a href="#comment">Comment ça marche</a><a href="#formats">Formats et prix</a><a href="#questions">Questions</a></nav>
   <a class="cta sm" href="{ATELIER}">Composer le mien</a>
 </div></header>
@@ -166,7 +166,7 @@ merci = f"""<!DOCTYPE html>
 {(B/'landing.css').read_text()}
 .mc{{max-width:640px;margin:0 auto;padding:70px 22px}}.mc h1{{font:900 clamp(40px,7vw,64px)/1 Fraunces,serif;letter-spacing:-.02em;margin:0 0 16px}}.mc h1 i{{color:#D9622B;font-style:normal}}
 .mc p{{font-size:18px;color:#5a4a3c}}.mc .box{{background:#fff;border:1.5px solid #3B2A1C;border-radius:16px;padding:20px 22px;margin:26px 0;box-shadow:5px 5px 0 #E8A82A}}.mc .box a{{margin:10px 10px 0 0}}.mc small{{color:#7a6a5a}}</style></head>
-<body class="lp"><header class="nav"><div class="in"><a class="logo" href="/"><svg class="lgs" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="lbas"><rect x="2" y="2" width="44" height="44" rx="10"/></clipPath></defs><g clip-path="url(#lbas)"><rect width="48" height="48" fill="#3B2A1C"/><g fill="none" stroke-width="3.4"><circle cx="24" cy="41" r="32" stroke="#E8A82A"/><circle cx="24" cy="41" r="26" stroke="#FBF8F1"/><circle cx="24" cy="41" r="20" stroke="#3FA796"/><circle cx="24" cy="41" r="7.5" stroke="#FBF8F1"/></g><circle cx="25.52" cy="27.08" r="3.5" fill="#D9622B"/><rect y="41" width="48" height="7" fill="#3B2A1C"/></g></svg>La Belle Année<i>.</i></a></div></header>
+<body class="lp"><header class="nav"><div class="in"><a class="logo" href="/">La Belle Année<i>.</i></a></div></header>
 <main class="mc"><h1>Merci<i>.</i></h1><p id="l1">Ton paiement est en cours de confirmation.</p><div class="box" id="box" aria-live="polite">Un instant, ta planche se fabrique…</div><small id="ref"></small></main>
 <script>
 const q = new URLSearchParams(location.search), c = q.get('c'), k = q.get('k'), $ = s => document.querySelector(s);
