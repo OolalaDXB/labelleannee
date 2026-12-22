@@ -25,7 +25,7 @@ html = f'''<!DOCTYPE html>
 <body class="lp">
 {defs}
 <header class="nav"><div class="in">
-  <a class="logo" href="#haut">La Belle Année<i>.</i></a>
+  <a class="logo" href="#haut"><svg class="lgs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.60" r="1.3" fill="#3B2A1C"/><circle cx="16.70" cy="3.86" r="1.3" fill="#3B2A1C"/><circle cx="20.14" cy="7.30" r="1.3" fill="#3B2A1C"/><circle cx="21.40" cy="12.00" r="1.3" fill="#3B2A1C"/><circle cx="20.14" cy="16.70" r="1.3" fill="#3B2A1C"/><circle cx="16.70" cy="20.14" r="1.3" fill="#3B2A1C"/><circle cx="12.00" cy="21.40" r="2.4" fill="#D9622B"/><circle cx="7.30" cy="20.14" r="1.3" fill="#3B2A1C"/><circle cx="3.86" cy="16.70" r="1.3" fill="#3B2A1C"/><circle cx="2.60" cy="12.00" r="1.3" fill="#3B2A1C"/><circle cx="3.86" cy="7.30" r="1.3" fill="#3B2A1C"/><circle cx="7.30" cy="3.86" r="1.3" fill="#3B2A1C"/></svg>La Belle Année<i>.</i></a>
   <nav><a href="#planches">Les planches</a><a href="#comment">Comment ça marche</a><a href="#formats">Formats et prix</a><a href="#questions">Questions</a></nav>
   <a class="cta sm" href="{ATELIER}">Composer le mien</a>
 </div></header>
@@ -166,7 +166,7 @@ merci = f"""<!DOCTYPE html>
 {(B/'landing.css').read_text()}
 .mc{{max-width:640px;margin:0 auto;padding:70px 22px}}.mc h1{{font:900 clamp(40px,7vw,64px)/1 Fraunces,serif;letter-spacing:-.02em;margin:0 0 16px}}.mc h1 i{{color:#D9622B;font-style:normal}}
 .mc p{{font-size:18px;color:#5a4a3c}}.mc .box{{background:#fff;border:1.5px solid #3B2A1C;border-radius:16px;padding:20px 22px;margin:26px 0;box-shadow:5px 5px 0 #E8A82A}}.mc .box a{{margin:10px 10px 0 0}}.mc small{{color:#7a6a5a}}</style></head>
-<body class="lp"><header class="nav"><div class="in"><a class="logo" href="/">La Belle Année<i>.</i></a></div></header>
+<body class="lp"><header class="nav"><div class="in"><a class="logo" href="/"><svg class="lgs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.60" r="1.3" fill="#3B2A1C"/><circle cx="16.70" cy="3.86" r="1.3" fill="#3B2A1C"/><circle cx="20.14" cy="7.30" r="1.3" fill="#3B2A1C"/><circle cx="21.40" cy="12.00" r="1.3" fill="#3B2A1C"/><circle cx="20.14" cy="16.70" r="1.3" fill="#3B2A1C"/><circle cx="16.70" cy="20.14" r="1.3" fill="#3B2A1C"/><circle cx="12.00" cy="21.40" r="2.4" fill="#D9622B"/><circle cx="7.30" cy="20.14" r="1.3" fill="#3B2A1C"/><circle cx="3.86" cy="16.70" r="1.3" fill="#3B2A1C"/><circle cx="2.60" cy="12.00" r="1.3" fill="#3B2A1C"/><circle cx="3.86" cy="7.30" r="1.3" fill="#3B2A1C"/><circle cx="7.30" cy="3.86" r="1.3" fill="#3B2A1C"/></svg>La Belle Année<i>.</i></a></div></header>
 <main class="mc"><h1>Merci<i>.</i></h1><p id="l1">Ton paiement est en cours de confirmation.</p><div class="box" id="box" aria-live="polite">Un instant, ta planche se fabrique…</div><small id="ref"></small></main>
 <script>
 const q = new URLSearchParams(location.search), c = q.get('c'), k = q.get('k'), $ = s => document.querySelector(s);
@@ -192,4 +192,4 @@ print(len(html)//1024, 'KB')
 
 # page où les proches écrivent leur mot (lien d'invitation)
 (B/'public'/'mot').mkdir(exist_ok=True)
-(B/'public'/'mot'/'index.html').write_text((B/'mot.html').read_text().replace('/*FONTS*/', FONTS).replace('/*CSS*/', (B/'landing.css').read_text()))
+(B/'public'/'mot'/'index.html').write_text((B/'mot.html').read_text().replace('/*FONTS*/', FONTS).replace('/*CSS*/', (B/'landing.css').read_text() + '.logo .lgs{width:22px;height:22px;vertical-align:-4px;margin-right:8px}'))

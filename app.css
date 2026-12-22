@@ -131,3 +131,18 @@ body.rendu .sheet.a3{zoom:.99}
 .msg .st{width:12mm;height:14.5mm;border:.3mm dashed var(--ink);display:grid;place-items:center;background:var(--paper)}.msg .st svg{width:8.5mm;height:8.5mm}
 .souv{background:color-mix(in srgb,var(--b) 24%,transparent);border-radius:2mm;padding:3.2mm 4mm;transform:rotate(-.5deg);text-align:center}
 .souv .hand{display:block;font-size:16pt;line-height:1.1;text-wrap:balance;color:var(--ink);margin:0}
+
+/* ---------- questionnaire en étapes ---------- */
+.etapes{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}
+.pts{display:flex;gap:5px}
+.pt{width:26px;height:26px;border-radius:50%;border:1px solid #cfc4ae;background:#fff;font:600 12px Outfit,sans-serif;color:#6b5a4a;cursor:pointer;padding:0}
+.pt[aria-current=true]{background:#D9622B;border-color:#D9622B;color:#fff}
+.lien{border:0;background:none;font:500 12.5px Outfit,sans-serif;color:#6b5a4a;text-decoration:underline;cursor:pointer;padding:0}
+.nav2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 6px}
+.sugs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 10px;font-size:12px;color:#6b5a4a}
+.chip{font:400 12.5px Outfit,sans-serif;border:1px dashed #b9ab92;background:#fff;border-radius:99px;padding:4px 10px;cursor:pointer;color:#3B2A1C;text-align:left}
+.chip:hover{border-style:solid;border-color:#D9622B}
+.chip[aria-pressed=true]{background:#D9622B;border:1px solid #D9622B;color:#fff}
+.sugs.th .chip{font-size:13.5px;padding:7px 13px}
+.sheet .foot .lg{display:inline-block;vertical-align:-.7mm;margin-right:1.5mm}
+h1 .lgs,.logo .lgs{width:22px;height:22px;vertical-align:-4px;margin-right:8px}

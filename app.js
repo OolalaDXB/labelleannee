@@ -199,7 +199,8 @@ function later(Y, P) {
   return `<div class="later">${all.map(l => `<span>${l[0]}<b>${l[1]}</b></span>`).join('')}</div>`;
 }
 const F_age = Y => THIS - Y.year;
-const foot = (P, txt, n) => `<div class="foot"><span>Almanach composé pour ${esc(P.prenom) || '…'} · exemplaire unique</span><span>${txt}</span><span>${n}</span></div>`;
+const logoLBA = (m, mm) => `<svg class="lg" viewBox="0 0 24 24" style="width:${mm}mm;height:${mm}mm">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, moi = i === (m === '' || m == null ? 0 : +m); return `<circle cx="${(12 + 9.4 * Math.sin(a)).toFixed(2)}" cy="${(12 - 9.4 * Math.cos(a)).toFixed(2)}" r="${moi ? 2.3 : 1.25}" fill="var(--${moi ? 'a' : 'ink'})"/>`; }).join('')}</svg>`;
+const foot = (P, txt, n) => `<div class="foot"><span>${logoLBA(P.mois, 3.4)}Almanach composé pour ${esc(P.prenom) || '…'} · exemplaire unique</span><span>${txt}</span><span>${n}</span></div>`;
 
 // ---------- gabarit 1 : le monde ----------
 function world(P) {
@@ -296,19 +297,19 @@ const liste = L => `<div class="evl">${L.map(x => `<div><b>${x[0]}</b><span>${x[
 const corpsA4 = (haut, cartes) => `<div class="cbody" data-top="${haut}" data-left="9" data-cols="2" data-max="1.12" data-w="192" data-h="${297 - haut - 19}">${cartes.filter(Boolean).map(c => `<div class="cc">${c}</div>`).join('')}</div>`;
 function mondeA4(P) {
   P = complet(P);
-  const F = facts(P), Y = F.Y;
+  const F = facts(P), Y = F.Y, T = k => !Array.isArray(P.themes) || !P.themes.length || P.themes.includes(k);
   return `<section class="sheet coin a4 ${Y.cls}" data-w="210" data-h="297">
   <div class="chead"><div class="yr">${Y.year}</div><div><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${dire(Y.tagline, F.m, F.e)}</em></div><div class="tag">${F.age} ans<br>${F.m === '' ? THIS : MOIS[F.m] + ' ' + THIS}</div></div>
   ${corpsA4(42, [
     `<span class="fig">L'année en douze mois</span>${liste([...Y.events].sort((a, b) => a[0] - b[0]).map(e => [e[4], e[5]]))}`,
     `<span class="fig">${Y.news.mast}</span><div class="une"><h2>${Y.news.h}</h2>${u(Y.news.pic)}<p>${Y.news.p}</p></div><span class="hand" style="margin-top:1.5mm">${dire(Y.newsHand, F.m, F.e)}</span>`,
-    `<span class="fig">Dans le porte-monnaie</span>${receipt(Y, F)}`,
-    `<span class="fig">Au cinéma</span>${ticket(Y, F)}${Y.cinema}`,
-    `<span class="fig">La bande-son</span>${songs(Y)}`,
-    `<span class="fig">${Y.lowR[0]}</span><div class="objs">${Y.lowR[3].slice(0, 4).map(obj).join('')}</div>`,
-    `<span class="fig">${Y.lowL[0]}</span><div class="objs">${Y.lowL[3].slice(0, 4).map(obj).join('')}</div>`,
-    `<span class="fig">Les exploits, en timbres</span>${stamps(Y)}`,
-    `<span class="fig">Pas encore là en ${Y.year}</span>${later(Y, P)}`,
+    T('quotidien') && `<span class="fig">Dans le porte-monnaie</span>${receipt(Y, F)}`,
+    T('cinema') && `<span class="fig">Au cinéma</span>${ticket(Y, F)}${Y.cinema}`,
+    T('musique') && `<span class="fig">La bande-son</span>${songs(Y)}`,
+    T('inventions') && `<span class="fig">${Y.lowR[0]}</span><div class="objs">${Y.lowR[3].slice(0, 4).map(obj).join('')}</div>`,
+    T('quotidien') && `<span class="fig">${Y.lowL[0]}</span><div class="objs">${Y.lowL[3].slice(0, 4).map(obj).join('')}</div>`,
+    T('sport') && `<span class="fig">Les exploits, en timbres</span>${stamps(Y)}`,
+    T('inventions') && `<span class="fig">Pas encore là en ${Y.year}</span>${later(Y, P)}`,
     P.clin ? `<span class="hand">${fin(P.clin)}</span>` : '',
   ])}
   ${foot(P, `≈ : ordre de grandeur · sources : ${Y.sources}`, 'Recto · le monde')}</section>`;
@@ -328,7 +329,7 @@ function histoireA4(P) {
     `<span class="fig">Fiche d'arrivée</span><div class="idc"><div class="top"><span>Bienvenue sur Terre</span><span>N° ${esc(F.num)}</span></div><dl><dt>Prénom</dt>${q(P.prenom)}<dt>Né${F.e} ${F.full ? 'le' : 'en'}</dt><dd>${F.date}</dd>${F.full ? `<dt>Un</dt><dd>${JOURS[F.full.getDay()]}</dd>` : ''}<dt>À l'heure</dt>${q(P.heure)}<dt>Dans la ville de</dt>${q(P.lieu)}</dl></div>`,
     mf ? `<span class="fig">Ton mois de ${MOIS[F.m]} ${Y.year}</span>${liste(mf.map(f => [f[0], f[1]]))}` : '',
     P.accueil || autres.length ? `<span class="fig">Ton comité d'accueil</span><div class="sm">${P.accueil ? fin(P.accueil) : autres.map(t => `<b>${esc(t.nom)}</b>${t.detail ? ' (' + esc(t.detail) + ')' : ''}`).join(' · ')}</div>` : '',
-    `<span class="fig">La tribu</span><div class="trb">${P.tribu.map((t, i) => !t.nom ? '' : `<div>${t.icone === 'photo' ? (PHOTOS['t' + i] ? `<img src="${PHOTOS['t' + i]}" alt="">` : `<i class="slot"></i>`) : u(t.icone)}<b>${esc(t.nom)}</b><span>${esc(t.detail)}</span></div>`).join('')}</div>`,
+    P.tribu.some(t => t.nom) && `<span class="fig">La tribu</span><div class="trb">${P.tribu.map((t, i) => !t.nom ? '' : `<div>${t.icone === 'photo' ? (PHOTOS['t' + i] ? `<img src="${PHOTOS['t' + i]}" alt="">` : `<i class="slot"></i>`) : u(t.icone)}<b>${esc(t.nom)}</b><span>${esc(t.detail)}</span></div>`).join('')}</div>`,
     `<span class="fig">Ta vie, année après année</span>${liste(vie)}`,
     paysDe(P).length ? `<span class="fig">Déjà ${paysDe(P).length} pays visités</span><div class="later">${paysDe(P).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '',
     P.lieuA && P.lieuB ? `<span class="fig">Tes deux ports d'attache</span><div class="obj">${u('i-light')}<div><b>${esc(P.lieuA)} ↔ ${esc(P.lieuB)}</b><span>${esc(P.carteNote)}${P.carteInfo ? ' (' + esc(P.carteInfo).toLowerCase() + ')' : ''}</span></div></div>${P.trajet ? `<div class="sm vol">${u('i-plane')}<b>${esc(P.trajet)}</b>${P.anneeDepart ? ' · ' + esc(P.anneeDepart) : ''}${P.passagers ? ' · ' + esc(P.passagers) : ''}</div>` : ''}` : '',
@@ -377,47 +378,79 @@ let BR = null, CONTRIB = [], BROUILLONS = false; // brouillon enregistré { jeto
 const $ = s => document.querySelector(s);
 const ICONS = [['photo', 'Photo'], ['i-piano', 'Piano'], ['i-drums', 'Batterie'], ['i-sail', 'Voilier'], ['i-ball', 'Ballon'], ['i-face', 'Visage'], ['i-baby', 'Bébé'], ['i-cake', 'Gâteau']];
 
+const ETAPES = ['Pour qui ?', 'La tribu', 'Les photos', 'Sa vie', 'Lieux et voyages', 'Les mots', 'Les thèmes'];
+const THEMES = [['quotidien', 'La vie de tous les jours'], ['cinema', 'Le cinéma'], ['musique', 'La musique'], ['sport', 'Le sport et les exploits'], ['inventions', 'Les sciences et les inventions']];
+const PAYS_COURANTS = ['France', 'Espagne', 'Italie', 'Portugal', 'Grèce', 'Royaume-Uni', 'Allemagne', 'Belgique', 'Suisse', 'Pays-Bas', 'Croatie', 'Maroc', 'Tunisie', 'Turquie', 'Émirats arabes unis', 'États-Unis', 'Canada', 'Japon', 'Thaïlande', 'Île Maurice'];
+// Idées proposées : un clic remplit le champ, tout reste modifiable.
+function idees(P) {
+  const Y = DATA[P.annee].year, age = THIS - Y, e = P.genre === 'f' ? 'e' : '', an = n => Math.min(Y + n, THIS);
+  const enfant = [[1, 'Tes premiers pas'], [2, 'Ton premier voyage en avion'], [3, 'Ta première rentrée des classes'], [4, 'Tu apprends à nager'], [5, 'À vélo sans les petites roues'], [6, 'Ta première dent de lait tombée'], [7, 'Ton premier instrument de musique']];
+  const adulte = [[18, 'Tes 18 ans'], [22, 'Ton premier emploi'], [27, 'Notre rencontre'], [30, 'Notre mariage'], [32, 'Tu deviens parent'], [40, 'Tes 40 ans']];
+  return {
+    jalons: (age > 17 ? adulte : enfant).filter(j => Y + j[0] <= THIS).map(j => `${an(j[0])} | ${j[1]}`),
+    souvenir: [`${Y} a transformé nos vies pour toujours.`, `Le jour de ton arrivée, toute la famille a souri.`, `Depuis ${Y}, la maison est plus joyeuse.`, `Tu nous fais rire tous les jours.`],
+    anecdote: [`Ton premier mot : …`, `Ton doudou s'appelait …`, `Petit${e}, tu voulais devenir …`, `Ta chanson préférée : …`],
+    message: [`Je veux encore ${age} années de câlins !`, `Continue à nous apporter du bonheur tous les jours.`, `Je t'aime jusqu'à la Lune et retour.`, `Je t'aime même quand tu m'embêtes !`, `Tellement fiers de toi, aujourd'hui et pour toujours.`],
+  };
+}
+const puces = (cible, L, mode) => `<div class="sugs"><span>Des idées :</span>${L.map(x => `<button class="chip" data-sug="${cible}"${mode ? ` data-mode="${mode}"` : ''} data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
 function form() {
-  const P = S.P, v = k => esc(P[k]), opt = (val, lab, cur) => `<option value="${val}"${String(cur) === String(val) ? ' selected' : ''}>${lab}</option>`;
-  $('#form').innerHTML = `
-  <fieldset><legend>Pour qui</legend>
+  const P = S.P, v = k => esc(P[k]), opt = (val, lab, cur) => `<option value="${val}"${String(cur) === String(val) ? ' selected' : ''}>${lab}</option>`, I = idees(P);
+  const pays = paysDe(P), themes = Array.isArray(P.themes) && P.themes.length ? P.themes : THEMES.map(t => t[0]);
+  const blocs = [
+    `<p class="hint">Commence par l'essentiel : la planche se compose à droite au fur et à mesure.</p>
     <div class="row r2"><div><label for="f-prenom">Prénom</label><input id="f-prenom" data-k="prenom" value="${v('prenom')}" autocomplete="off"></div>
     <div><label for="f-annee">Année de naissance</label><select id="f-annee" data-k="annee" data-n="1">${Object.keys(DATA).map(y => opt(y, y, P.annee)).join('')}</select></div></div>
     <div class="row r3"><div><label for="f-jour">Jour</label><input id="f-jour" data-k="jour" inputmode="numeric" value="${v('jour')}" placeholder="12"></div>
     <div><label for="f-mois">Mois</label><select id="f-mois" data-k="mois"><option value="">?</option>${MOIS.map((m, i) => opt(i, m, P.mois)).join('')}</select></div>
     <div><label for="f-genre">Accord</label><select id="f-genre" data-k="genre">${opt('m', 'né', P.genre)}${opt('f', 'née', P.genre)}</select></div></div>
-    <div class="row r2"><div><label for="f-heure">Heure</label><input id="f-heure" data-k="heure" value="${v('heure')}" placeholder="7 h 40"></div>
+    <div class="row r2"><div><label for="f-heure">Heure de naissance</label><input id="f-heure" data-k="heure" value="${v('heure')}" placeholder="13 h 32"></div>
     <div><label for="f-lieu">Ville de naissance</label><input id="f-lieu" data-k="lieu" value="${v('lieu')}"></div></div>
-    <p class="hint">Années ouvertes : ${Object.keys(DATA).join(', ')}. Chaque nouvelle année demande sa fiche de faits vérifiés.</p>
-  </fieldset>
-  <details open><summary>La tribu</summary>
-    ${P.tribu.map((t, i) => `<div class="row r4"><div><label for="t-n${i}">${i < 2 ? 'Haut' : 'Bas'} ${i % 2 + 1}</label><input id="t-n${i}" data-t="${i}" data-k="nom" value="${esc(t.nom)}" placeholder="Prénom"></div><div><label for="t-d${i}">Détail</label><input id="t-d${i}" data-t="${i}" data-k="detail" value="${esc(t.detail)}"></div><div><label for="t-a${i}">Né en</label><input id="t-a${i}" data-t="${i}" data-k="annee" inputmode="numeric" value="${esc(t.annee)}"></div><div><label for="t-i${i}">Image</label><select id="t-i${i}" data-t="${i}" data-k="icone">${ICONS.map(c => opt(c[0], c[1], t.icone)).join('')}</select></div></div><div class="tph"><label for="t-p${i}">Photo de ${esc(t.nom) || 'ce proche'} (portrait, utilisée si Image = Photo)</label><input id="t-p${i}" type="file" accept="image/*" data-p="t${i}"></div>`).join('')}
-    <label for="f-moi">Qui est le destinataire dans la tribu ?</label><select id="f-moi" data-k="moi">${P.tribu.map((t, i) => opt(i, esc(t.nom) || 'case ' + (i + 1), P.moi)).join('')}</select>
-    <label for="f-accueil">Comité d'accueil (une phrase)</label><textarea id="f-accueil" data-k="accueil">${v('accueil')}</textarea>
-  </details>
-  <details><summary>Jalons et lieux</summary>
-    <p class="hint">Les champs laissés vides se remplissent tout seuls d'après ce que tu as écrit plus haut (valeur en gris). Écris dedans pour la remplacer.</p>
-    <label for="f-jalons">Jalons de vie, un par ligne : année | texte</label><textarea id="f-jalons" data-k="jalons" style="min-height:84px">${v('jalons')}</textarea>
-    <label for="f-pays">Pays déjà visités, séparés par des virgules</label><textarea id="f-pays" data-k="pays" placeholder="France, Italie, Maroc…">${v('pays')}</textarea>
-    <div class="row r2"><div><label for="f-lieuA">Lieu 1</label><input id="f-lieuA" data-k="lieuA" value="${v('lieuA')}"></div><div><label for="f-lieuB">Lieu 2</label><input id="f-lieuB" data-k="lieuB" value="${v('lieuB')}"></div></div>
+    <p class="hint">Années ouvertes : ${Object.keys(DATA).join(', ')}. Avec le jour exact, la planche indique le jour de la semaine et le nombre de jours vécus.</p>`,
+
+    `<p class="hint">Quatre personnes au plus : les parents en haut, les enfants en bas par exemple. Écris les noms comme ${esc(P.prenom) || 'il'} les dit : Papa, Maman, Mamie…</p>
+    ${P.tribu.map((t, i) => `<div class="row r4"><div><label for="t-n${i}">${i < 2 ? 'Haut' : 'Bas'} ${i % 2 + 1}</label><input id="t-n${i}" data-t="${i}" data-k="nom" value="${esc(t.nom)}" placeholder="Prénom"></div><div><label for="t-d${i}">Détail</label><input id="t-d${i}" data-t="${i}" data-k="detail" value="${esc(t.detail)}" placeholder="au piano"></div><div><label for="t-a${i}">Né en</label><input id="t-a${i}" data-t="${i}" data-k="annee" inputmode="numeric" value="${esc(t.annee)}"></div><div><label for="t-i${i}">Image</label><select id="t-i${i}" data-t="${i}" data-k="icone">${ICONS.map(o => opt(o[0], o[1], t.icone)).join('')}</select></div></div>
+    <label for="p-t${i}">Portrait${t.nom ? ' de ' + esc(t.nom) : ''} (si Image = Photo)</label><input id="p-t${i}" type="file" accept="image/*" data-p="t${i}">`).join('')}
+    <label for="f-moi">Qui reçoit la planche, dans cette tribu ?</label><select id="f-moi" data-k="moi">${P.tribu.map((t, i) => opt(i, esc(t.nom) || 'case ' + (i + 1), P.moi)).join('')}</select>
+    <label for="f-accueil">Comité d'accueil (une phrase)</label><textarea id="f-accueil" data-k="accueil">${v('accueil')}</textarea>`,
+
+    `<p class="hint">Trois photos : bébé, avec un proche, aujourd'hui. Pendant la composition, elles restent dans ton navigateur. À la commande, elles servent à fabriquer ta planche, puis elles sont supprimées.</p>
+    ${[['Bébé', 'la toute première'], ['Avec un proche', 'ou dans un lieu qui compte'], [`Aujourd'hui`, 'la plus récente']].map((x, i) => `<div class="row r2"><div><label for="p-${i}">${x[0]}</label><input id="p-${i}" type="file" accept="image/*" data-p="${i}"></div><div><label for="c-${i}">Légende</label><input id="c-${i}" data-c="${i}" value="${esc(P.caps[i])}"></div></div>`).join('')}
+    <p class="hint">Les légendes laissées vides se remplissent toutes seules (en gris).</p>`,
+
+    `<label for="f-jalons">Les grandes étapes, une par ligne : année | texte</label><textarea id="f-jalons" data-k="jalons" style="min-height:130px" placeholder="2020 | Ta première rentrée des classes">${v('jalons')}</textarea>
+    ${puces('f-jalons', I.jalons, 'ligne')}
+    <p class="hint">Un clic ajoute la ligne avec une année probable : corrige-la. Cinq à sept étapes donnent une belle frise.</p>`,
+
+    `<p class="hint">Deux lieux qui comptent : la distance et le décalage horaire se calculent tout seuls.</p>
+    <div class="row r2"><div><label for="f-lieuA">Lieu 1</label><input id="f-lieuA" data-k="lieuA" value="${v('lieuA')}" placeholder="Vannes"></div><div><label for="f-lieuB">Lieu 2</label><input id="f-lieuB" data-k="lieuB" value="${v('lieuB')}" placeholder="Dubaï"></div></div>
     <div class="row r2"><div><label for="f-trajet">Trajet (A → B)</label><input id="f-trajet" data-k="trajet" value="${v('trajet')}"></div><div><label for="f-anneeDepart">Année du départ</label><input id="f-anneeDepart" data-k="anneeDepart" value="${v('anneeDepart')}"></div></div>
     <label for="f-passagers">Passagers</label><input id="f-passagers" data-k="passagers" value="${v('passagers')}">
     <label for="f-carteInfo">Ligne technique de la carte</label><input id="f-carteInfo" data-k="carteInfo" value="${v('carteInfo')}">
     <label for="f-carteNote">Note manuscrite de la carte</label><input id="f-carteNote" data-k="carteNote" value="${v('carteNote')}">
-  </details>
-  <details><summary>Photos et souvenirs</summary>
-    ${[0, 1, 2].map(i => `<div class="row r2"><div><label for="p-${i}">Photo ${i + 1}</label><input id="p-${i}" type="file" accept="image/*" data-p="${i}"></div><div><label for="c-${i}">Légende</label><input id="c-${i}" data-c="${i}" value="${esc(P.caps[i])}"></div></div>`).join('')}
-    <p class="hint">Pendant la composition, tes photos restent dans ton navigateur. À la commande, elles servent à fabriquer ta planche, puis elles sont supprimées.</p>
-    <label for="f-souvenir">Un souvenir, en une phrase</label><textarea id="f-souvenir" data-k="souvenir">${v('souvenir')}</textarea>
-    <label for="f-anecdote">Anecdote racontée par un proche</label><textarea id="f-anecdote" data-k="anecdote">${v('anecdote')}</textarea>
-    <label for="f-clin">Clin d'œil manuscrit (planche du monde)</label><input id="f-clin" data-k="clin" value="${v('clin')}">
-    <label for="f-ref76">Libellé de 1976 dans la comparaison (planche 2017)</label><input id="f-ref76" data-k="ref76" value="${v('ref76')}" placeholder="l'année de Papa">
-  </details>
-  <details${BR ? ' open' : ''}><summary>Le courrier des proches</summary>
+    <label for="f-pays">Pays déjà visités${pays.length ? ' : ' + pays.length : ''}</label><textarea id="f-pays" data-k="pays" placeholder="France, Italie, Maroc…">${v('pays')}</textarea>
+    <div class="sugs"><span>Coche les pays :</span>${PAYS_COURANTS.map(x => `<button class="chip" data-pays="${esc(x)}" aria-pressed="${pays.includes(x)}">${esc(x)}</button>`).join('')}</div>`,
+
+    `<label for="f-souvenir">Le souvenir de la famille, en une phrase</label><textarea id="f-souvenir" data-k="souvenir">${v('souvenir')}</textarea>
+    ${puces('f-souvenir', I.souvenir)}
+    <label for="f-anecdote">Une anecdote racontée par un proche</label><textarea id="f-anecdote" data-k="anecdote">${v('anecdote')}</textarea>
+    ${puces('f-anecdote', I.anecdote)}
+    <label for="f-clin">Clin d'œil manuscrit (au recto)</label><input id="f-clin" data-k="clin" value="${v('clin')}">
+    <label>Le courrier des proches : trois cartes postales</label>
     ${BR ? `<div class="inv"><b>Invite les proches à écrire leur mot</b><span>Ce lien ne montre pas la planche. Chacun écrit son prénom et un message court.</span><div class="btns"><button class="btn" data-copie="${location.origin}/mot/?i=${BR.invite}">Copier le lien d'invitation</button><button class="btn" id="b-recharger">Voir les nouveaux messages</button></div>
     ${CONTRIB.length ? CONTRIB.map(c => `<div class="ctb"><b>${esc(c.de)}</b><p>${esc(c.message)}</p><div class="btns">${[0, 1, 2].map(i => `<button class="btn" data-pose="${c.id}:${i}">Carte ${i + 1}</button>`).join('')}<button class="btn" data-ote="${c.id}">Supprimer</button></div></div>`).join('') : '<span>Aucun message reçu pour l\'instant.</span>'}</div>` : SITE && BROUILLONS ? `<p class="hint">Enregistre ton brouillon pour obtenir un lien d'invitation : les proches écriront leur mot eux-mêmes.</p>` : ''}
-    ${P.messages.map((g, i) => `<div class="row" style="grid-template-columns:1fr 2fr"><div><label for="m-d${i}">De</label><input id="m-d${i}" data-m="${i}" data-k="de" value="${esc(g.de)}"></div><div><label for="m-t${i}">Message</label><textarea id="m-t${i}" data-m="${i}" data-k="t">${esc(g.t)}</textarea></div></div>`).join('')}
-  </details>`;
+    ${P.messages.map((g, i) => `<div class="row" style="grid-template-columns:1fr 2fr"><div><label for="m-d${i}">De</label><input id="m-d${i}" data-m="${i}" data-k="de" value="${esc(g.de)}"></div><div><label for="m-t${i}">Message</label><textarea id="m-t${i}" data-m="${i}" data-k="t" maxlength="160">${esc(g.t)}</textarea></div></div>`).join('')}
+    ${puces('msg', I.message)}
+    <p class="hint">Un clic remplit la première carte encore vide.</p>`,
+
+    `<p class="hint">Choisis ce qui lui parle : les blocs du recto A4 suivent tes choix. Tout décoché revient à tout garder.</p>
+    <div class="sugs th">${THEMES.map(t => `<button class="chip" data-theme="${t[0]}" aria-pressed="${themes.includes(t[0])}">${t[1]}</button>`).join('')}</div>
+    <p class="hint">L'année en douze mois et la une du journal restent toujours. En A3, la planche garde tous ses blocs.</p>
+    <label for="f-ref76">Libellé de 1976 dans la comparaison (planche 2017, A3)</label><input id="f-ref76" data-k="ref76" value="${v('ref76')}" placeholder="l'année de Papa">`,
+  ];
+  const n = Math.min(Math.max(+S.etape || 0, 0), ETAPES.length - 1), un = i => `<fieldset><legend>${i + 1} · ${ETAPES[i]}</legend>${blocs[i]}</fieldset>`;
+  $('#form').innerHTML = `<div class="etapes"><div class="pts">${ETAPES.map((t, i) => `<button class="pt" data-etape="${i}" aria-current="${!S.tout && i === n}" aria-label="Étape ${i + 1} : ${t}">${i + 1}</button>`).join('')}</div><button class="lien" data-tout="1">${S.tout ? 'Revenir au pas à pas' : 'Tout afficher'}</button></div>
+  ${S.tout ? ETAPES.map((t, i) => un(i)).join('') : `${un(n)}<div class="nav2">${n ? `<button class="btn" data-etape="${n - 1}">Précédent</button>` : '<span></span>'}${n < ETAPES.length - 1 ? `<button class="btn go" data-etape="${n + 1}">Suivant : ${ETAPES[n + 1]}</button>` : `<span class="hint">C'est prêt : relis ta planche à droite.</span>`}</div>`}`;
   aides();
 }
 function tabs() {
@@ -431,7 +464,6 @@ function fitZoom() {
   document.documentElement.style.setProperty('--z', Math.min(1, avail / w).toFixed(4));
 }
 function aides() { // valeurs déduites affichées en gris dans les champs vides
-  if (!document.getElementById('f-accueil')) return;
   const A = complet(S.P), mettre = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v || ''; };
   for (const k of ['accueil', 'trajet', 'passagers', 'carteInfo', 'carteNote']) mettre('f-' + k, A[k]);
   A.caps.forEach((c, i) => mettre('c-' + i, c)); A.messages.forEach((m, i) => mettre('m-d' + i, m.de));
@@ -462,6 +494,14 @@ document.addEventListener('click', async e => {
   if (b.dataset.tpl) { S.tpl = b.dataset.tpl; tabs(); draw(); }
   if (b.dataset.fmt) { S.fmt = b.dataset.fmt; tabs(); draw(); }
   if (b.dataset.preset) { S.P = JSON.parse(JSON.stringify(PRESETS[b.dataset.preset])); for (const k in PHOTOS) delete PHOTOS[k]; form(); draw(); }
+  if (b.dataset.etape !== undefined) { S.etape = +b.dataset.etape; S.tout = false; form(); $('.side').scrollTo({ top: 0 }); }
+  if (b.dataset.tout) { S.tout = !S.tout; form(); }
+  if (b.dataset.sug) { // une idée cliquée remplit le champ (ou ajoute une ligne) ; pour le courrier, la première carte vide
+    const el = b.dataset.sug === 'msg' ? [0, 1, 2].map(i => document.getElementById('m-t' + i)).find(x => x && !x.value.trim()) : document.getElementById(b.dataset.sug);
+    if (el) { el.value = b.dataset.mode === 'ligne' ? (el.value.trim() ? el.value.trim() + '\n' : '') + b.dataset.v : b.dataset.v; el.dispatchEvent(new Event('input', { bubbles: true })); el.focus(); }
+  }
+  if (b.dataset.pays) { const L = paysDe(S.P), x = b.dataset.pays; S.P.pays = (L.includes(x) ? L.filter(y => y !== x) : [...L, x]).join(', '); form(); draw(); }
+  if (b.dataset.theme) { const tous = THEMES.map(t => t[0]), L = Array.isArray(S.P.themes) && S.P.themes.length ? S.P.themes : tous, x = b.dataset.theme, N = L.includes(x) ? L.filter(y => y !== x) : [...L, x]; S.P.themes = N.length === tous.length ? [] : N; form(); draw(); }
   if (b.id === 'commander') commander();
   if (b.id === 'b-sauver') sauver(false);
   if (b.dataset.copie) copier(b);

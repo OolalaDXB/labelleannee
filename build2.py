@@ -26,7 +26,7 @@ html = f'''<!DOCTYPE html>
 {defs}
 <div class="app">
   <aside class="side">
-    <h1><a href="/" style="color:inherit;text-decoration:none">La Belle Année</a></h1>
+    <h1><a href="/" style="color:inherit;text-decoration:none"><svg class="lgs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.60" r="1.3" fill="#3B2A1C"/><circle cx="16.70" cy="3.86" r="1.3" fill="#3B2A1C"/><circle cx="20.14" cy="7.30" r="1.3" fill="#3B2A1C"/><circle cx="21.40" cy="12.00" r="1.3" fill="#3B2A1C"/><circle cx="20.14" cy="16.70" r="1.3" fill="#3B2A1C"/><circle cx="16.70" cy="20.14" r="1.3" fill="#3B2A1C"/><circle cx="12.00" cy="21.40" r="2.4" fill="#D9622B"/><circle cx="7.30" cy="20.14" r="1.3" fill="#3B2A1C"/><circle cx="3.86" cy="16.70" r="1.3" fill="#3B2A1C"/><circle cx="2.60" cy="12.00" r="1.3" fill="#3B2A1C"/><circle cx="3.86" cy="7.30" r="1.3" fill="#3B2A1C"/><circle cx="7.30" cy="3.86" r="1.3" fill="#3B2A1C"/></svg>La Belle Année</a></h1>
     <p class="hint" style="margin:0 0 6px;text-transform:uppercase;letter-spacing:.14em;font-family:'DM Mono',monospace">L'atelier</p>
     <p class="lead">Remplis, la planche se compose en direct. Rien n'est inventé : un champ vide laisse un emplacement visible.</p>
     <div class="btns"><button class="btn" data-preset="camille">Exemple 2017</button><button class="btn" data-preset="helene">Exemple 1976</button>{FAMBTN}<button class="btn" data-preset="vide">Tout vider</button></div>

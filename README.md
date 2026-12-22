@@ -43,6 +43,15 @@ Projet `ffmvwzkvkzgdgejdtfyu`, partagé avec d'autres tables (`bd_*`) : tout ce 
 - Le site et le serveur lisent les fiches publiées dans `lba_annees` ; celles de `app.js` ne servent que de secours si la base est injoignable. Ouvrir une année = insérer sa fiche (même structure JSON) puis passer `publiee` à vrai, sans redéploiement. Une fiche contient des fragments HTML : seule la clé secrète peut écrire dans cette table.
 - `lba_commandes` n'a aucune règle d'accès public : seules les fonctions serveur y touchent, avec la clé secrète.
 
+## Questionnaire
+
+L'atelier guide la saisie en sept étapes (`ETAPES` dans `app.js`) : pour qui, la tribu, les photos, sa vie, lieux et voyages, les mots, les thèmes. « Tout afficher » rend le formulaire complet.
+
+- `idees(P)` produit les phrases suggérées (étapes de vie avec une année probable, souvenir, anecdote, messages), adaptées à l'âge et à l'accord. Un clic remplit le champ, tout reste modifiable.
+- `PAYS_COURANTS` : pays à cocher. `THEMES` : thèmes qui décident des blocs du recto A4 (`composition.themes`, vide = tous).
+- `complet(P)` déduit les champs laissés vides (passagers, légendes, expéditeurs, distance, décalage horaire).
+- Le logo (`logoLBA`) est l'anneau des douze mois ; sur chaque planche, le point de couleur est posé sur le mois de naissance.
+
 ## Brouillons et mots des proches
 
 - `supabase/migrations/0002_lba_brouillons_contributions.sql` : tables `lba_brouillons` et `lba_contributions`, sans accès direct ; tout passe par cinq fonctions (`lba_brouillon_enregistrer`, `lba_brouillon_lire`, `lba_invitation_lire`, `lba_contribuer`, `lba_contribution_supprimer`) appelées par le navigateur avec la clé publique.

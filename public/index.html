@@ -341,6 +341,21 @@ body.rendu .sheet.a3{zoom:.99}
 .souv{background:color-mix(in srgb,var(--b) 24%,transparent);border-radius:2mm;padding:3.2mm 4mm;transform:rotate(-.5deg);text-align:center}
 .souv .hand{display:block;font-size:16pt;line-height:1.1;text-wrap:balance;color:var(--ink);margin:0}
 
+/* ---------- questionnaire en étapes ---------- */
+.etapes{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}
+.pts{display:flex;gap:5px}
+.pt{width:26px;height:26px;border-radius:50%;border:1px solid #cfc4ae;background:#fff;font:600 12px Outfit,sans-serif;color:#6b5a4a;cursor:pointer;padding:0}
+.pt[aria-current=true]{background:#D9622B;border-color:#D9622B;color:#fff}
+.lien{border:0;background:none;font:500 12.5px Outfit,sans-serif;color:#6b5a4a;text-decoration:underline;cursor:pointer;padding:0}
+.nav2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 6px}
+.sugs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 10px;font-size:12px;color:#6b5a4a}
+.chip{font:400 12.5px Outfit,sans-serif;border:1px dashed #b9ab92;background:#fff;border-radius:99px;padding:4px 10px;cursor:pointer;color:#3B2A1C;text-align:left}
+.chip:hover{border-style:solid;border-color:#D9622B}
+.chip[aria-pressed=true]{background:#D9622B;border:1px solid #D9622B;color:#fff}
+.sugs.th .chip{font-size:13.5px;padding:7px 13px}
+.sheet .foot .lg{display:inline-block;vertical-align:-.7mm;margin-right:1.5mm}
+h1 .lgs,.logo .lgs{width:22px;height:22px;vertical-align:-4px;margin-right:8px}
+
 
 /* ---------- La Belle Année : page d'accueil ---------- */
 html{scroll-behavior:smooth}
@@ -423,6 +438,8 @@ section.blk{padding:64px 0}
 footer.ft{border-top:1px solid #e6dcc8;padding:26px 0;font-size:14px;color:#7a6a5a}
 footer.ft .in{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 .gal figcaption .tagx{color:#fff;font-size:11px}
+
+.logo .lgs{width:22px;height:22px;vertical-align:-4px;margin-right:8px}
 </style>
 </head>
 <body class="lp">
@@ -470,7 +487,7 @@ footer.ft .in{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between
 <g id="i-burst"><path d="M50 0 L58 12 L71 5 L74 19 L88 17 L86 31 L99 35 L91 47 L100 58 L88 64 L92 78 L78 78 L76 92 L63 87 L55 99 L46 88 L33 94 L30 80 L16 81 L20 67 L7 61 L16 50 L6 39 L19 34 L16 20 L30 21 L33 7 L45 13 Z" fill="var(--d)"/></g>
 </defs></svg>
 <header class="nav"><div class="in">
-  <a class="logo" href="#haut">La Belle Année<i>.</i></a>
+  <a class="logo" href="#haut"><svg class="lgs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.60" r="1.3" fill="#3B2A1C"/><circle cx="16.70" cy="3.86" r="1.3" fill="#3B2A1C"/><circle cx="20.14" cy="7.30" r="1.3" fill="#3B2A1C"/><circle cx="21.40" cy="12.00" r="1.3" fill="#3B2A1C"/><circle cx="20.14" cy="16.70" r="1.3" fill="#3B2A1C"/><circle cx="16.70" cy="20.14" r="1.3" fill="#3B2A1C"/><circle cx="12.00" cy="21.40" r="2.4" fill="#D9622B"/><circle cx="7.30" cy="20.14" r="1.3" fill="#3B2A1C"/><circle cx="3.86" cy="16.70" r="1.3" fill="#3B2A1C"/><circle cx="2.60" cy="12.00" r="1.3" fill="#3B2A1C"/><circle cx="3.86" cy="7.30" r="1.3" fill="#3B2A1C"/><circle cx="7.30" cy="3.86" r="1.3" fill="#3B2A1C"/></svg>La Belle Année<i>.</i></a>
   <nav><a href="#planches">Les planches</a><a href="#comment">Comment ça marche</a><a href="#formats">Formats et prix</a><a href="#questions">Questions</a></nav>
   <a class="cta sm" href="/atelier/">Composer le mien</a>
 </div></header>
@@ -764,7 +781,8 @@ function later(Y, P) {
   return `<div class="later">${all.map(l => `<span>${l[0]}<b>${l[1]}</b></span>`).join('')}</div>`;
 }
 const F_age = Y => THIS - Y.year;
-const foot = (P, txt, n) => `<div class="foot"><span>Almanach composé pour ${esc(P.prenom) || '…'} · exemplaire unique</span><span>${txt}</span><span>${n}</span></div>`;
+const logoLBA = (m, mm) => `<svg class="lg" viewBox="0 0 24 24" style="width:${mm}mm;height:${mm}mm">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, moi = i === (m === '' || m == null ? 0 : +m); return `<circle cx="${(12 + 9.4 * Math.sin(a)).toFixed(2)}" cy="${(12 - 9.4 * Math.cos(a)).toFixed(2)}" r="${moi ? 2.3 : 1.25}" fill="var(--${moi ? 'a' : 'ink'})"/>`; }).join('')}</svg>`;
+const foot = (P, txt, n) => `<div class="foot"><span>${logoLBA(P.mois, 3.4)}Almanach composé pour ${esc(P.prenom) || '…'} · exemplaire unique</span><span>${txt}</span><span>${n}</span></div>`;
 
 // ---------- gabarit 1 : le monde ----------
 function world(P) {
@@ -861,19 +879,19 @@ const liste = L => `<div class="evl">${L.map(x => `<div><b>${x[0]}</b><span>${x[
 const corpsA4 = (haut, cartes) => `<div class="cbody" data-top="${haut}" data-left="9" data-cols="2" data-max="1.12" data-w="192" data-h="${297 - haut - 19}">${cartes.filter(Boolean).map(c => `<div class="cc">${c}</div>`).join('')}</div>`;
 function mondeA4(P) {
   P = complet(P);
-  const F = facts(P), Y = F.Y;
+  const F = facts(P), Y = F.Y, T = k => !Array.isArray(P.themes) || !P.themes.length || P.themes.includes(k);
   return `<section class="sheet coin a4 ${Y.cls}" data-w="210" data-h="297">
   <div class="chead"><div class="yr">${Y.year}</div><div><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${dire(Y.tagline, F.m, F.e)}</em></div><div class="tag">${F.age} ans<br>${F.m === '' ? THIS : MOIS[F.m] + ' ' + THIS}</div></div>
   ${corpsA4(42, [
     `<span class="fig">L'année en douze mois</span>${liste([...Y.events].sort((a, b) => a[0] - b[0]).map(e => [e[4], e[5]]))}`,
     `<span class="fig">${Y.news.mast}</span><div class="une"><h2>${Y.news.h}</h2>${u(Y.news.pic)}<p>${Y.news.p}</p></div><span class="hand" style="margin-top:1.5mm">${dire(Y.newsHand, F.m, F.e)}</span>`,
-    `<span class="fig">Dans le porte-monnaie</span>${receipt(Y, F)}`,
-    `<span class="fig">Au cinéma</span>${ticket(Y, F)}${Y.cinema}`,
-    `<span class="fig">La bande-son</span>${songs(Y)}`,
-    `<span class="fig">${Y.lowR[0]}</span><div class="objs">${Y.lowR[3].slice(0, 4).map(obj).join('')}</div>`,
-    `<span class="fig">${Y.lowL[0]}</span><div class="objs">${Y.lowL[3].slice(0, 4).map(obj).join('')}</div>`,
-    `<span class="fig">Les exploits, en timbres</span>${stamps(Y)}`,
-    `<span class="fig">Pas encore là en ${Y.year}</span>${later(Y, P)}`,
+    T('quotidien') && `<span class="fig">Dans le porte-monnaie</span>${receipt(Y, F)}`,
+    T('cinema') && `<span class="fig">Au cinéma</span>${ticket(Y, F)}${Y.cinema}`,
+    T('musique') && `<span class="fig">La bande-son</span>${songs(Y)}`,
+    T('inventions') && `<span class="fig">${Y.lowR[0]}</span><div class="objs">${Y.lowR[3].slice(0, 4).map(obj).join('')}</div>`,
+    T('quotidien') && `<span class="fig">${Y.lowL[0]}</span><div class="objs">${Y.lowL[3].slice(0, 4).map(obj).join('')}</div>`,
+    T('sport') && `<span class="fig">Les exploits, en timbres</span>${stamps(Y)}`,
+    T('inventions') && `<span class="fig">Pas encore là en ${Y.year}</span>${later(Y, P)}`,
     P.clin ? `<span class="hand">${fin(P.clin)}</span>` : '',
   ])}
   ${foot(P, `≈ : ordre de grandeur · sources : ${Y.sources}`, 'Recto · le monde')}</section>`;
@@ -893,7 +911,7 @@ function histoireA4(P) {
     `<span class="fig">Fiche d'arrivée</span><div class="idc"><div class="top"><span>Bienvenue sur Terre</span><span>N° ${esc(F.num)}</span></div><dl><dt>Prénom</dt>${q(P.prenom)}<dt>Né${F.e} ${F.full ? 'le' : 'en'}</dt><dd>${F.date}</dd>${F.full ? `<dt>Un</dt><dd>${JOURS[F.full.getDay()]}</dd>` : ''}<dt>À l'heure</dt>${q(P.heure)}<dt>Dans la ville de</dt>${q(P.lieu)}</dl></div>`,
     mf ? `<span class="fig">Ton mois de ${MOIS[F.m]} ${Y.year}</span>${liste(mf.map(f => [f[0], f[1]]))}` : '',
     P.accueil || autres.length ? `<span class="fig">Ton comité d'accueil</span><div class="sm">${P.accueil ? fin(P.accueil) : autres.map(t => `<b>${esc(t.nom)}</b>${t.detail ? ' (' + esc(t.detail) + ')' : ''}`).join(' · ')}</div>` : '',
-    `<span class="fig">La tribu</span><div class="trb">${P.tribu.map((t, i) => !t.nom ? '' : `<div>${t.icone === 'photo' ? (PHOTOS['t' + i] ? `<img src="${PHOTOS['t' + i]}" alt="">` : `<i class="slot"></i>`) : u(t.icone)}<b>${esc(t.nom)}</b><span>${esc(t.detail)}</span></div>`).join('')}</div>`,
+    P.tribu.some(t => t.nom) && `<span class="fig">La tribu</span><div class="trb">${P.tribu.map((t, i) => !t.nom ? '' : `<div>${t.icone === 'photo' ? (PHOTOS['t' + i] ? `<img src="${PHOTOS['t' + i]}" alt="">` : `<i class="slot"></i>`) : u(t.icone)}<b>${esc(t.nom)}</b><span>${esc(t.detail)}</span></div>`).join('')}</div>`,
     `<span class="fig">Ta vie, année après année</span>${liste(vie)}`,
     paysDe(P).length ? `<span class="fig">Déjà ${paysDe(P).length} pays visités</span><div class="later">${paysDe(P).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '',
     P.lieuA && P.lieuB ? `<span class="fig">Tes deux ports d'attache</span><div class="obj">${u('i-light')}<div><b>${esc(P.lieuA)} ↔ ${esc(P.lieuB)}</b><span>${esc(P.carteNote)}${P.carteInfo ? ' (' + esc(P.carteInfo).toLowerCase() + ')' : ''}</span></div></div>${P.trajet ? `<div class="sm vol">${u('i-plane')}<b>${esc(P.trajet)}</b>${P.anneeDepart ? ' · ' + esc(P.anneeDepart) : ''}${P.passagers ? ' · ' + esc(P.passagers) : ''}</div>` : ''}` : '',
