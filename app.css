@@ -144,7 +144,8 @@ body.rendu .sheet.a3{zoom:.99}
 .chip:hover{border-style:solid;border-color:#D9622B}
 .chip[aria-pressed=true]{background:#D9622B;border:1px solid #D9622B;color:#fff}
 .sugs.th .chip{font-size:13.5px;padding:7px 13px}
-.sheet .foot .lg{display:inline-block;vertical-align:-1.6mm;margin-right:1.8mm}
+.sheet .foot .lg{display:inline-block;vertical-align:-2.2mm;margin-right:2mm}
+.a4 .chead .lg{flex:none;align-self:center;margin-left:1mm}
 
 
 /* timbre du courrier : portrait de l'auteur ou anneau des douze mois */
