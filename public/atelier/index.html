@@ -351,7 +351,7 @@ body.rendu .sheet.a3{zoom:.99}
 .chip[aria-pressed=true]{background:#D9622B;border:1px solid #D9622B;color:#fff}
 .sugs.th .chip{font-size:13.5px;padding:7px 13px}
 .sheet .foot .lg{display:inline-block;vertical-align:-1.6mm;margin-right:1.8mm}
-h1 .lgs,.logo .lgs{width:28px;height:28px;vertical-align:-7px;margin-right:9px}
+
 
 /* timbre du courrier : portrait de l'auteur ou anneau des douze mois */
 .st{overflow:hidden}.st img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
@@ -360,6 +360,13 @@ h1 .lgs,.logo .lgs{width:28px;height:28px;vertical-align:-7px;margin-right:9px}
 
 /* l'âge et le nombre de jours tiennent sur une seule ligne */
 .cmp .l1{white-space:nowrap}.cmp .l1 b{display:inline}
+
+/* emblème */
+.embs{display:flex;gap:10px;margin:6px 0 12px}
+.emb{display:grid;gap:5px;justify-items:center;border:1.5px solid #cfc4ae;background:#fff;border-radius:12px;padding:9px 12px;cursor:pointer;font:500 12.5px Outfit,sans-serif;color:#3B2A1C}
+.emb[aria-pressed=true]{border-color:#D9622B;box-shadow:0 0 0 2px #D9622B33}
+.lge{width:54px;height:54px;display:block}
+.lgs{width:30px;height:30px;vertical-align:-8px;margin-right:10px}
 </style>
 <style id="pg"></style>
 </head>
@@ -409,7 +416,7 @@ h1 .lgs,.logo .lgs{width:28px;height:28px;vertical-align:-7px;margin-right:9px}
 </defs></svg>
 <div class="app">
   <aside class="side">
-    <h1><a href="/" style="color:inherit;text-decoration:none">La Belle Année</a></h1>
+    <h1><a href="/" style="color:inherit;text-decoration:none"><svg class="lgs" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="lbea"><rect width="100" height="100" rx="13"/></clipPath></defs><g clip-path="url(#lbea)"><rect width="100" height="100" fill="#F5ECD9"/><g fill="none" stroke="#1E4F5C" stroke-width="6.2"><circle cx="50" cy="56" r="24"/><circle cx="50" cy="56" r="35"/><circle cx="50" cy="56" r="46"/><circle cx="50" cy="56" r="57"/><circle cx="50" cy="56" r="68"/></g><g fill="none" stroke-width="1.7"><circle cx="50" cy="56" r="29.5" stroke="#C9573A"/><circle cx="50" cy="56" r="40.5" stroke="#E2A93A"/><circle cx="50" cy="56" r="51.5" stroke="#C9573A"/></g><circle cx="50" cy="56" r="17" fill="#E2A93A"/><circle cx="50" cy="56" r="9.5" fill="#C9573A"/><circle cx="0" cy="100" r="50" fill="#F5ECD9"/><circle cx="100" cy="100" r="50" fill="#F5ECD9"/><g fill="none" stroke="#1E4F5C" stroke-width="6.2"><circle cx="0" cy="100" r="13"/><circle cx="0" cy="100" r="24"/><circle cx="0" cy="100" r="35"/><circle cx="0" cy="100" r="46"/></g><g fill="none" stroke="#1E4F5C" stroke-width="6.2"><circle cx="100" cy="100" r="13"/><circle cx="100" cy="100" r="24"/><circle cx="100" cy="100" r="35"/><circle cx="100" cy="100" r="46"/></g><g fill="none" stroke-width="1.7"><circle cx="0" cy="100" r="18.5" stroke="#C9573A"/><circle cx="0" cy="100" r="29.5" stroke="#E2A93A"/><circle cx="0" cy="100" r="40.5" stroke="#C9573A"/></g><g fill="none" stroke-width="1.7"><circle cx="100" cy="100" r="18.5" stroke="#C9573A"/><circle cx="100" cy="100" r="29.5" stroke="#E2A93A"/><circle cx="100" cy="100" r="40.5" stroke="#C9573A"/></g></g></svg>La Belle Année</a></h1>
     <p class="hint" style="margin:0 0 6px;text-transform:uppercase;letter-spacing:.14em;font-family:'DM Mono',monospace">L'atelier</p>
     <p class="lead">Remplis, la planche se compose en direct. Rien n'est inventé : un champ vide laisse un emplacement visible.</p>
     <div class="btns"><button class="btn" data-preset="camille">Exemple 2017</button><button class="btn" data-preset="helene">Exemple 1976</button><button class="btn" data-preset="vide">Tout vider</button></div>
@@ -564,7 +571,7 @@ function entreDeuxVilles(A, B) {
 const fin = x => esc(x).replace(/ ([!?;:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 const paysDe = P => String(P.pays || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
 // Timbre d'une carte du courrier : le portrait de son auteur s'il est dans la tribu, sinon l'anneau des douze mois.
-const timbre = (P, i) => { const de = String((P.messages[i] || {}).de || '').trim().toLowerCase(), k = P.tribu.findIndex(t => de && String(t.nom || '').trim().toLowerCase() === de); return k >= 0 && PHOTOS['t' + k] ? `<img src="${PHOTOS['t' + k]}" alt="">` : logoLBA(P.mois, 8); };
+const timbre = (P, i) => { const de = String((P.messages[i] || {}).de || '').trim().toLowerCase(), k = P.tribu.findIndex(t => de && String(t.nom || '').trim().toLowerCase() === de); return k >= 0 && PHOTOS['t' + k] ? `<img src="${PHOTOS['t' + k]}" alt="">` : embleme(P.embleme, 9); };
 // Renvoie la composition complétée : un champ laissé vide prend la valeur déduite des champs précédents.
 function complet(P0) {
   const P = JSON.parse(JSON.stringify(P0)), Y = DATA[P.annee], moi = +P.moi, e = P.genre === 'f';
@@ -629,10 +636,12 @@ function later(Y, P) {
   return `<div class="later">${all.map(l => `<span>${l[0]}<b>${l[1]}</b></span>`).join('')}</div>`;
 }
 const F_age = Y => THIS - Y.year;
-// Emblème : un soleil qui se lève sous des arcs. Le soleil suit le mois de naissance (janvier à gauche, juillet au zénith, décembre à droite) ; les couleurs suivent la palette de l'année.
-const logoLBA = (m, mm) => { const t = (165 - ((m === '' || m == null ? 5.5 : +m) + .5) / 12 * 150) * Math.PI / 180, v = (n, d) => `var(--${n},${d})`;
-  return `<svg class="lg" viewBox="0 0 48 48" style="width:${mm}mm;height:${mm}mm"><defs><clipPath id="lbac"><rect x="2" y="2" width="44" height="44" rx="10"/></clipPath></defs><g clip-path="url(#lbac)"><rect width="48" height="48" fill="${v('ink', '#3B2A1C')}"/><g fill="none" stroke-width="3.4"><circle cx="24" cy="41" r="32" stroke="${v('b', '#E8A82A')}"/><circle cx="24" cy="41" r="26" stroke="${v('paper', '#FBF8F1')}"/><circle cx="24" cy="41" r="20" stroke="${v('c', '#3FA796')}"/><circle cx="24" cy="41" r="7.5" stroke="${v('paper', '#FBF8F1')}"/></g><circle cx="${(24 + 14 * Math.cos(t)).toFixed(2)}" cy="${(41 - 14 * Math.sin(t)).toFixed(2)}" r="3.5" fill="${v('a', '#D9622B')}"/><rect y="41" width="48" height="7" fill="${v('ink', '#3B2A1C')}"/></g></svg>`; };
-const foot = (P, txt, n) => `<div class="foot"><span>Almanach composé pour ${esc(P.prenom) || '…'} · exemplaire unique</span><span>${txt}</span><span>${n}</span></div>`;
+// Emblème de la marque, en deux variantes : 'a' (arcs bleu canard, filets orange et moutarde, soleil) et 'b' (bicolore, arcs et pastilles orange sur blanc).
+const embleme = (v, mm, cls) => { const T = '#1E4F5C', O = '#C9573A', M = '#E2A93A', b = v === 'b', F = b ? '#FFFFFF' : '#F5ECD9', id = b ? 'lbeb' : 'lbea';
+  const arcs = (cx, cy, R) => `<g fill="none" stroke="${T}" stroke-width="${b ? 5.6 : 6.2}">${R.map(r => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`).join('')}</g>`;
+  const filets = (cx, cy, R) => b ? `<circle cx="${cx}" cy="${cy}" r="${cy === 56 ? 10 : 6.5}" fill="${O}"/>` : `<g fill="none" stroke-width="1.7">${R.map((r, i) => `<circle cx="${cx}" cy="${cy}" r="${r}" stroke="${i % 2 ? M : O}"/>`).join('')}</g>`;
+  return `<svg class="${cls || 'lg'}" viewBox="0 0 100 100"${mm ? ` style="width:${mm}mm;height:${mm}mm"` : ''} aria-hidden="true"><defs><clipPath id="${id}"><rect width="100" height="100" rx="13"/></clipPath></defs><g clip-path="url(#${id})"><rect width="100" height="100" fill="${F}"/>${arcs(50, 56, [24, 35, 46, 57, 68])}${filets(50, 56, [29.5, 40.5, 51.5])}${b ? '' : `<circle cx="50" cy="56" r="17" fill="${M}"/><circle cx="50" cy="56" r="9.5" fill="${O}"/>`}<circle cx="0" cy="100" r="50" fill="${F}"/><circle cx="100" cy="100" r="50" fill="${F}"/>${arcs(0, 100, [13, 24, 35, 46])}${arcs(100, 100, [13, 24, 35, 46])}${filets(0, 100, [18.5, 29.5, 40.5])}${filets(100, 100, [18.5, 29.5, 40.5])}</g>${b ? `<rect x=".6" y=".6" width="98.8" height="98.8" rx="12.6" fill="none" stroke="${T}" stroke-width="1.2"/>` : ''}</svg>`; };
+const foot = (P, txt, n) => `<div class="foot"><span>${embleme(P.embleme, 5)}Almanach composé pour ${esc(P.prenom) || '…'} · exemplaire unique</span><span>${txt}</span><span>${n}</span></div>`;
 
 // ---------- gabarit 1 : le monde ----------
 function world(P) {
@@ -879,6 +888,8 @@ function form() {
     `<p class="hint">Choisis ce qui lui parle : les blocs du recto A4 suivent tes choix. Tout décoché revient à tout garder.</p>
     <div class="sugs th">${THEMES.map(t => `<button class="chip" data-theme="${t[0]}" aria-pressed="${themes.includes(t[0])}">${t[1]}</button>`).join('')}</div>
     <p class="hint">L'année en douze mois et la une du journal restent toujours. En A3, la planche garde tous ses blocs.</p>
+    <label>L'emblème en pied de planche</label>
+    <div class="embs">${[['a', 'Le soleil'], ['b', 'Les écailles']].map(e => `<button class="emb" data-emb="${e[0]}" aria-pressed="${(P.embleme || 'a') === e[0]}">${embleme(e[0], 0, 'lge')}<span>${e[1]}</span></button>`).join('')}</div>
     <label for="f-ref76">Libellé de 1976 dans la comparaison (planche 2017, A3)</label><input id="f-ref76" data-k="ref76" value="${v('ref76')}" placeholder="l'année de Papa">`,
   ];
   const n = Math.min(Math.max(+S.etape || 0, 0), ETAPES.length - 1), un = i => `<fieldset><legend>${i + 1} · ${ETAPES[i]}</legend>${blocs[i]}</fieldset>`;
@@ -933,6 +944,7 @@ document.addEventListener('click', async e => {
     const el = b.dataset.sug === 'msg' ? [0, 1, 2].map(i => document.getElementById('m-t' + i)).find(x => x && !x.value.trim()) : document.getElementById(b.dataset.sug);
     if (el) { el.value = b.dataset.mode === 'ligne' ? (el.value.trim() ? el.value.trim() + '\n' : '') + b.dataset.v : b.dataset.v; el.dispatchEvent(new Event('input', { bubbles: true })); el.focus(); }
   }
+  if (b.dataset.emb) { S.P.embleme = b.dataset.emb; form(); draw(); }
   if (b.dataset.pays) { const L = paysDe(S.P), x = b.dataset.pays; S.P.pays = (L.includes(x) ? L.filter(y => y !== x) : [...L, x]).join(', '); form(); draw(); }
   if (b.dataset.theme) { const tous = THEMES.map(t => t[0]), L = Array.isArray(S.P.themes) && S.P.themes.length ? S.P.themes : tous, x = b.dataset.theme, N = L.includes(x) ? L.filter(y => y !== x) : [...L, x]; S.P.themes = N.length === tous.length ? [] : N; form(); draw(); }
   if (b.id === 'commander') commander();
