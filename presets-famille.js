@@ -6,10 +6,10 @@ Object.assign(PRESETS, {
     lieuA: 'Bretagne', lieuB: 'Dubaï', trajet: 'PAR → DXB', anneeDepart: '2017', passagers: 'Mickaël, Darya, Louise, Raphaël', carteInfo: 'PLUS DE 5 000 KM · 7 H DE VOL', carteNote: `En 1976, les Émirats arabes unis n'ont que 5 ans.`,
     caps: ['Moi, 1976', 'Chez nous', 'Nous quatre, ' + THIS], souvenir: '', anecdote: '', clin: '', ref76: '',
     messages: [{ de: 'Darya', t: '' }, { de: 'Louise', t: '' }, { de: 'Raphaël', t: '' }] },
-  raphael: { prenom: 'Raphaël', annee: 2017, mois: '', jour: '', heure: '', lieu: '', genre: 'm',
+  raphael: { prenom: 'Raphaël', annee: 2017, mois: 6, jour: '23', heure: '', lieu: 'Neuilly-sur-Seine', genre: 'm',
     tribu: [{ nom: 'Papa', detail: 'Mickaël', annee: '', icone: 'photo' }, { nom: 'Maman', detail: 'Darya', annee: '', icone: 'photo' }, { nom: 'Louise', detail: '2014 · piano', annee: 2014, icone: 'i-piano' }, { nom: 'Toi', detail: '2017 · batterie', annee: '', icone: 'i-drums' }],
     moi: 3, accueil: `Papa : Mickaël · Maman : Darya. Ta grande sœur Louise, née en 2014, a fêté ses 3 ans l'année de ton arrivée.`, jalons: `2017 | La famille s'installe à Dubaï`,
-    lieuA: 'Bretagne', lieuB: 'Dubaï', trajet: 'PAR → DXB', anneeDepart: '2017', passagers: 'Papa, Maman, Louise (3 ans), toi (bébé)', carteInfo: 'PLUS DE 5 000 KM · 7 H DE VOL', carteNote: `Midi en Bretagne, c'est 14 h à Dubaï l'été et 15 h l'hiver.`,
+    lieuA: 'Bretagne', lieuB: 'Dubaï', trajet: 'PAR → DXB', anneeDepart: '2017', passagers: 'Papa, Maman, Louise (3 ans), toi (bébé)', carteInfo: '', carteNote: `Midi en Bretagne, c'est 14 h à Dubaï l'été et 15 h l'hiver.`,
     caps: ['Moi, tout neuf', 'Louise, 3 ans, et moi', `Moi, aujourd'hui`], souvenir: '', anecdote: '', clin: `Deux marins bretons sur les timbres : c'est ton côté Bretagne.`, ref76: `l'année de Papa`,
     messages: [{ de: 'Papa', t: '' }, { de: 'Maman', t: '' }, { de: 'Louise', t: '' }] }
 });
