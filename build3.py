@@ -1,6 +1,6 @@
 import re, pathlib
 B = pathlib.Path(__file__).resolve().parent
-ATELIER = 'https://claude.ai/artifact/J6dCQfbANrpNZcFUyTew98'
+ATELIER = '/atelier/'
 built = (B/'out'/'index.html').read_text()
 css = re.search(r'<style>(.*?)</style>', built, re.S).group(1)
 css = re.sub(r'@page\{[^}]*\}\s*@media print\{.*?\}\}', '', css, flags=re.S)
@@ -13,6 +13,10 @@ html = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Belle Année : l'almanach de ton année de naissance</title>
+<meta name="description" content="La Belle Année : l'almanach illustré de ton année de naissance, à ton prénom, avec ta famille et tes photos. À encadrer ou à lire chaque jour.">
+<meta property="og:title" content="La Belle Année">
+<meta property="og:description" content="L'almanach illustré de ton année de naissance, avec toi dedans.">
+<meta name="robots" content="noindex">
 <meta name="claude:search" content="Page d'accueil de La Belle Année, un cadeau personnalisé : l'almanach illustré de l'année de naissance, à encadrer ou à accrocher. On saisit un prénom et une année pour voir la planche se composer, puis on découvre les trois planches, le fonctionnement, les formats et les prix. Affiche année de naissance, cadeau d'anniversaire 50 ans, poster personnalisé enfant.">
 <style>{css}
 {(B/'app.css').read_text()}
@@ -33,7 +37,7 @@ html = f'''<!DOCTYPE html>
     <p class="sub">Le monde tel qu'il tournait l'année où tu es arrivé, raconté par les objets de l'époque : la une du journal, le ticket de caisse, le billet de cinéma. Avec ton prénom, ta famille et tes photos au milieu.</p>
     <div class="try">
       <div class="f">
-        <div><label for="h-prenom">Pour qui ?</label><input id="h-prenom" value="Raphaël" autocomplete="off"></div>
+        <div><label for="h-prenom">Pour qui ?</label><input id="h-prenom" value="Camille" autocomplete="off"></div>
         <div><label for="h-annee">Né en</label><select id="h-annee"><option>2017</option><option>1976</option></select></div>
         <a class="cta" href="{ATELIER}">Composer</a>
       </div>
@@ -59,7 +63,7 @@ html = f'''<!DOCTYPE html>
 
 <section class="blk" id="planches"><div class="in">
   <h2>Trois planches, un même almanach.</h2>
-  <p class="lead">Elles partagent la même année et le même dessin. Tu en choisis une, deux ou trois. Exemple composé pour Raphaël, né en 2017.</p>
+  <p class="lead">Elles partagent la même année et le même dessin. Tu en choisis une, deux ou trois. Exemple fictif, composé pour Camille, née en 2017.</p>
   <div class="gal">
     <figure><div class="pv" id="pv-1"></div><figcaption><span class="tagx">30 × 40 cm</span><b>Le monde</b><span>L'année en douze mois, les prix, les films, les chansons, les exploits.</span></figcaption></figure>
     <figure><div class="pv" id="pv-2"></div><figcaption><span class="tagx">30 × 40 cm</span><b>La petite histoire</b><span>La fiche d'arrivée, l'album, la frise de vie, la tribu, le courrier.</span></figcaption></figure>
@@ -80,7 +84,7 @@ html = f'''<!DOCTYPE html>
 
 <section class="blk" id="formats"><div class="in">
   <h2>Formats et prix.</h2>
-  <p class="lead">Un même almanach, quatre façons de l'offrir.</p>
+  <p class="lead">Un même almanach, quatre façons de l'offrir. Prix de lancement indicatifs : les commandes ouvrent bientôt, et tu peux déjà composer ta planche.</p>
   <div class="prices">
     <div class="pr"><h3>Le fichier</h3><div class="p">12,90 €</div><ul><li>Une planche au choix, à imprimer soi-même</li><li>Disponible tout de suite</li><li>Le cadeau de dernière minute</li></ul><a class="cta alt" href="{ATELIER}">Composer</a></div>
     <div class="pr"><h3>La planche</h3><div class="p">29,90 €</div><ul><li>Une planche 30 × 40 cm</li><li>Papier mat épais</li><li>Entre dans un cadre standard</li></ul><a class="cta alt" href="{ATELIER}">Composer</a></div>
@@ -93,9 +97,9 @@ html = f'''<!DOCTYPE html>
   <h2>Des faits vérifiés, des souvenirs vrais.</h2>
   <p class="lead">Un cadeau que l'on garde vingt ans mérite d'être juste.</p>
   <div class="trust">
-    <div><b>Chaque fait a sa source</b><span>Dates, prix et records sont recoupés avant d'entrer dans l'almanach. Les ordres de grandeur sont signalés comme tels.</span></div>
+    <div><b>Chaque fait a sa source</b><span>Dates, prix et records sont rattachés à leur source, et la relecture complète s'achève avant l'ouverture des commandes. Les ordres de grandeur portent le signe ≈.</span></div>
     <div><b>Ta famille, telle que tu la racontes</b><span>Seuls tes mots et tes photos figurent sur la planche. Un champ laissé vide reste vide.</span></div>
-    <div><b>Tes photos t'appartiennent</b><span>Elles servent à composer ta planche, puis elles sont supprimées.</span></div>
+    <div><b>Tes photos t'appartiennent</b><span>Pendant la composition, elles restent dans ton navigateur : elles ne sont ni envoyées ni conservées.</span></div>
   </div>
 </div></section>
 
@@ -112,14 +116,14 @@ html = f'''<!DOCTYPE html>
   <h2 style="font:900 clamp(32px,5vw,54px)/1 Fraunces,serif;letter-spacing:-.02em">Quelle est ta belle année ?</h2>
   <a class="cta" href="{ATELIER}">Composer mon almanach</a>
 </div></section>
-<footer class="ft"><div class="in"><span>La Belle Année · almanachs personnalisés</span><span>Maquette de la page d'accueil · commande et paiement à brancher</span></div></footer>
+<footer class="ft"><div class="in"><span>La Belle Année · almanachs personnalisés</span><span>Ouverture prochaine des commandes</span></div></footer>
 
 <script>
 {engine}
 const PHOTOS = {{}};
 const $ = s => document.querySelector(s);
 const clone = o => JSON.parse(JSON.stringify(o));
-let H = {{ prenom: 'Raphaël', annee: 2017 }};
+let H = {{ prenom: 'Camille', annee: 2017 }};
 function put(id, html) {{
   const box = $(id); box.innerHTML = ''; const w = box.clientWidth;
   box.innerHTML = '<div class="zz">' + html + '</div>';
@@ -128,11 +132,11 @@ function put(id, html) {{
   fitCoin(box);
 }}
 function hero() {{
-  const P = H.prenom === 'Raphaël' && H.annee === 2017 ? clone(PRESETS.raphael) : Object.assign(clone(PRESETS.vide), H);
+  const P = H.prenom === 'Camille' && H.annee === 2017 ? clone(PRESETS.camille) : Object.assign(clone(PRESETS.vide), H);
   put('#pv-hero', world(P));
 }}
 function gallery() {{
-  const R = clone(PRESETS.raphael);
+  const R = clone(PRESETS.camille);
   put('#pv-1', world(R)); put('#pv-2', family(R)); put('#pv-3', coin(R, true));
 }}
 function all() {{ hero(); gallery(); }}
@@ -150,6 +154,6 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
 </body>
 </html>
 '''
-(B/'landing').mkdir(exist_ok=True)
-(B/'landing'/'index.html').write_text(html)
+(B/'public').mkdir(exist_ok=True)
+(B/'public'/'index.html').write_text(html)
 print(len(html)//1024, 'KB')

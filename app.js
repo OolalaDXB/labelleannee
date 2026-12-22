@@ -99,20 +99,20 @@ const DATA = {
   },
 };
 
-// ---------- exemples (uniquement les faits donnés par la famille) ----------
+// ---------- exemples fictifs du site public ----------
 const PRESETS = {
-  mickael: { prenom: 'Mickaël', annee: 1976, mois: 6, jour: '', heure: '', lieu: '', genre: 'm',
-    tribu: [{ nom: 'Mickaël', detail: '1976', annee: '', icone: 'photo' }, { nom: 'Darya', detail: 'ton épouse', annee: '', icone: 'photo' }, { nom: 'Louise', detail: 'née en 2014 · au piano', annee: 2014, icone: 'i-piano' }, { nom: 'Raphaël', detail: 'né en 2017 · à la batterie', annee: 2017, icone: 'i-drums' }],
-    moi: 0, accueil: '', jalons: `2014 | Naissance de Louise\n2017 | Raphaël, et le départ pour Dubaï`,
-    lieuA: 'Bretagne', lieuB: 'Dubaï', trajet: 'PAR → DXB', anneeDepart: '2017', passagers: 'Mickaël, Darya, Louise, Raphaël', carteInfo: 'PLUS DE 5 000 KM · 7 H DE VOL', carteNote: `En 1976, les Émirats arabes unis n'ont que 5 ans.`,
-    caps: ['Moi, 1976', 'Chez nous', 'Nous quatre, ' + THIS], souvenir: '', anecdote: '', clin: '', ref76: '',
-    messages: [{ de: 'Darya', t: '' }, { de: 'Louise', t: '' }, { de: 'Raphaël', t: '' }] },
-  raphael: { prenom: 'Raphaël', annee: 2017, mois: '', jour: '', heure: '', lieu: '', genre: 'm',
-    tribu: [{ nom: 'Papa', detail: 'Mickaël', annee: '', icone: 'photo' }, { nom: 'Maman', detail: 'Darya', annee: '', icone: 'photo' }, { nom: 'Louise', detail: '2014 · piano', annee: 2014, icone: 'i-piano' }, { nom: 'Toi', detail: '2017 · batterie', annee: '', icone: 'i-drums' }],
-    moi: 3, accueil: `Papa : Mickaël · Maman : Darya. Ta grande sœur Louise, née en 2014, a fêté ses 3 ans l'année de ton arrivée.`, jalons: `2017 | La famille s'installe à Dubaï`,
-    lieuA: 'Bretagne', lieuB: 'Dubaï', trajet: 'PAR → DXB', anneeDepart: '2017', passagers: 'Papa, Maman, Louise (3 ans), toi (bébé)', carteInfo: 'PLUS DE 5 000 KM · 7 H DE VOL', carteNote: `Midi en Bretagne, c'est 14 h à Dubaï l'été et 15 h l'hiver.`,
-    caps: ['Moi, tout neuf', 'Louise, 3 ans, et moi', `Moi, aujourd'hui`], souvenir: '', anecdote: '', clin: `Deux marins bretons sur les timbres : c'est ton côté Bretagne.`, ref76: `l'année de Papa`,
-    messages: [{ de: 'Papa', t: '' }, { de: 'Maman', t: '' }, { de: 'Louise', t: '' }] },
+  camille: { prenom: 'Camille', annee: 2017, mois: 4, jour: '', heure: '', lieu: '', genre: 'f',
+    tribu: [{ nom: 'Papa', detail: '', annee: '', icone: 'photo' }, { nom: 'Maman', detail: '', annee: '', icone: 'photo' }, { nom: 'Jeanne', detail: '2014 · piano', annee: 2014, icone: 'i-piano' }, { nom: 'Toi', detail: '2017 · batterie', annee: '', icone: 'i-drums' }],
+    moi: 3, accueil: `Ta grande sœur Jeanne, née en 2014, a fêté ses 3 ans l'année de ton arrivée.`, jalons: `2019 | Le déménagement à Lisbonne\n2023 | Ta première batterie`,
+    lieuA: 'Nantes', lieuB: 'Lisbonne', trajet: 'NTE → LIS', anneeDepart: '2019', passagers: 'Papa, Maman, Jeanne, toi', carteInfo: 'ENVIRON 1 100 KM · 2 H DE VOL', carteNote: `Midi à Nantes, c'est 11 h à Lisbonne.`,
+    caps: ['Moi, toute neuve', 'Jeanne et moi', `Moi, aujourd'hui`], souvenir: '', anecdote: '', clin: '', ref76: '',
+    messages: [{ de: 'Papa', t: '' }, { de: 'Maman', t: '' }, { de: 'Jeanne', t: '' }] },
+  helene: { prenom: 'Hélène', annee: 1976, mois: 6, jour: '', heure: '', lieu: '', genre: 'f',
+    tribu: [{ nom: 'Hélène', detail: '1976', annee: '', icone: 'photo' }, { nom: 'Marc', detail: 'ton mari', annee: '', icone: 'photo' }, { nom: 'Jeanne', detail: 'née en 2008 · au piano', annee: 2008, icone: 'i-piano' }, { nom: 'Paul', detail: 'né en 2011 · à la batterie', annee: 2011, icone: 'i-drums' }],
+    moi: 0, accueil: '', jalons: `2008 | Naissance de Jeanne\n2011 | Naissance de Paul\n2015 | Le départ pour Montréal`,
+    lieuA: 'Lyon', lieuB: 'Montréal', trajet: 'LYS → YUL', anneeDepart: '2015', passagers: 'Hélène, Marc, Jeanne, Paul', carteInfo: 'PRÈS DE 6 000 KM · 7 H 30 DE VOL', carteNote: `En 1976, Montréal accueille les Jeux olympiques.`,
+    caps: ['Moi, été 76', 'Chez nous', 'Nous quatre, ' + THIS], souvenir: '', anecdote: '', clin: '', ref76: '',
+    messages: [{ de: 'Marc', t: '' }, { de: 'Jeanne', t: '' }, { de: 'Paul', t: '' }] },
   vide: { prenom: '', annee: 1976, mois: '', jour: '', heure: '', lieu: '', genre: 'm',
     tribu: [0, 1, 2, 3].map(() => ({ nom: '', detail: '', annee: '', icone: 'photo' })), moi: 0, accueil: '', jalons: '',
     lieuA: '', lieuB: '', trajet: '', anneeDepart: '', passagers: '', carteInfo: '', carteNote: '', caps: ['', '', ''], souvenir: '', anecdote: '', clin: '', ref76: '',
@@ -247,7 +247,7 @@ function fitCoin(root) {
 
 // ===================== interface =====================
 const TPL = { monde: ['Le monde', P => world(P)], histoire: ['La petite histoire', P => family(P)], coinL: ['Petit coin · paysage', P => coin(P, true)], coinP: ['Petit coin · portrait', P => coin(P, false)] };
-let S = { tpl: 'coinL', P: JSON.parse(JSON.stringify(PRESETS.raphael)) };
+let S = { tpl: 'coinL', P: JSON.parse(JSON.stringify(PRESETS.camille)) };
 const PHOTOS = {};
 const $ = s => document.querySelector(s);
 const ICONS = [['photo', 'Photo'], ['i-piano', 'Piano'], ['i-drums', 'Batterie'], ['i-sail', 'Voilier'], ['i-ball', 'Ballon'], ['i-face', 'Visage'], ['i-baby', 'Bébé'], ['i-cake', 'Gâteau']];

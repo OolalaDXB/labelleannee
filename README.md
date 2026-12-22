@@ -12,8 +12,10 @@ Almanach illustré personnalisé autour de l'année de naissance. Prototype stat
 | `app.css` | Styles de l'atelier et de l'édition petit coin |
 | `landing.css`, `build3.py` | Page d'accueil |
 | `build.py` | Assemble `out/index.html` (maquettes) et intègre les polices |
-| `build2.py` | Assemble `site/index.html` (l'atelier) |
-| `build3.py` | Assemble `landing/index.html` (page d'accueil) |
+| `build2.py` | Assemble `public/atelier/index.html` (l'atelier) |
+| `build3.py` | Assemble `public/index.html` (page d'accueil) |
+| `presets-famille.js` | Exemples réels de la famille, jamais inclus dans le site public |
+| `public/` | Le site déployé par Vercel à chaque envoi sur `main` |
 
 ## Construire
 
@@ -26,7 +28,8 @@ Les trois pages produites sont autonomes (polices et illustrations incluses).
 
 ## À savoir
 
-- Les exemples préchargés contiennent des prénoms réels de la famille : garder ce dépôt privé.
-- Le lien « Composer » de la page d'accueil pointe vers une adresse provisoire (`ATELIER` dans `build3.py`) : à remplacer par l'adresse du site.
+- Le site public n'utilise que des exemples fictifs (Camille 2017, Hélène 1976).
+- `presets-famille.js` et `out/` (maquettes d'origine) contiennent des prénoms réels : garder ce dépôt privé. Pour un atelier local avec ces exemples : `FAMILLE=1 python3 build2.py`, sortie dans `prive/` (ignoré par git).
+- Les pages portent `noindex` tant que les commandes ne sont pas ouvertes.
 - Statut des faits : une partie reste à recouper sur source primaire avant toute vente (voir l'étude produit).
 - À faire : export PDF avec fonds perdus, paiement, envoi à l'imprimeur, nouvelles années.

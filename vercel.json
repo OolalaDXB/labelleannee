@@ -1,0 +1,5 @@
+{
+  "outputDirectory": "public",
+  "installCommand": "echo \"rien à installer\"",
+  "buildCommand": "echo \"pages déjà construites\""
+}
