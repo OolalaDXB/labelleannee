@@ -33,3 +33,10 @@ Les trois pages produites sont autonomes (polices et illustrations incluses).
 - Les pages portent `noindex` tant que les commandes ne sont pas ouvertes.
 - Statut des faits : une partie reste à recouper sur source primaire avant toute vente (voir l'étude produit).
 - À faire : export PDF avec fonds perdus, paiement, envoi à l'imprimeur, nouvelles années.
+
+## Base de données (Supabase)
+
+- `supabase/migrations/0001_base_documentaire.sql` : tables `annees` et `faits`, lecture publique limitée aux années publiées.
+- `supabase/seed.sql` : les années 1976 et 2017, extraites de `app.js`.
+- Pas encore appliqué : le connecteur n'a pas accès au projet `ffmvwzkvkzgdgejdtfyu`. À coller dans l'éditeur SQL du projet, ou à appliquer dès que l'accès est ouvert.
+- Aucune donnée personnelle (prénoms, photos, commandes) n'est prévue dans ces tables.
