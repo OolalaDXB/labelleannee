@@ -84,7 +84,7 @@ html = f'''<!DOCTYPE html>
 
 <section class="blk" id="formats"><div class="in">
   <h2>Formats et prix.</h2>
-  <p class="lead">Un même almanach, quatre façons de l'offrir. Prix de lancement indicatifs : les commandes ouvrent bientôt, et tu peux déjà composer ta planche.</p>
+  <p class="lead">Un même almanach, trois façons de l'offrir. Prix de lancement indicatifs : les commandes ouvrent bientôt, et tu peux déjà composer ta planche.</p>
   <div class="prices">
     <div class="pr"><h3>Le fichier</h3><div class="p">12,90 €</div><ul><li>Le recto verso ou le petit coin, à imprimer soi-même</li><li>Disponible tout de suite</li><li>Le cadeau de dernière minute</li></ul><a class="cta alt" href="{ATELIER}">Composer</a></div>
     <div class="pr best"><h3>La planche recto verso</h3><div class="p">29,90 €</div><ul><li>Le monde au recto</li><li>La petite histoire au verso</li><li>Le cadeau complet, à garder et à retourner</li></ul><a class="cta" href="{ATELIER}">Composer</a></div>
