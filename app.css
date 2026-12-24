@@ -176,3 +176,10 @@ body.rendu .sheet.a3{zoom:.99}
 .sheet .foot .dr{display:flex;align-items:center;gap:2.2mm;text-align:right}
 .sheet .foot .dr b{font-weight:500;text-transform:none;letter-spacing:.02em}
 .sheet .foot .qr{flex:none;display:block}
+
+/* recto A3 : frise agrandie (texte lisible à distance) et rangées à la hauteur de leur contenu, le reste de la page réparti également entre elles */
+.sheet.a3.mnd{grid-template-rows:58mm auto auto auto auto 7mm!important}
+.frise.gd .ev{font-size:10.4pt;line-height:1.2}
+.frise.gd .ev b{font-size:9.6pt}
+.frise.gd .ev svg{width:13.5mm;height:13.5mm;margin-bottom:.8mm}
+.frise.gd .months span{font-size:8.2pt;height:6.2mm;padding-top:1.9mm}

@@ -382,6 +382,13 @@ body.rendu .sheet.a3{zoom:.99}
 .sheet .foot .dr{display:flex;align-items:center;gap:2.2mm;text-align:right}
 .sheet .foot .dr b{font-weight:500;text-transform:none;letter-spacing:.02em}
 .sheet .foot .qr{flex:none;display:block}
+
+/* recto A3 : frise agrandie (texte lisible à distance) et rangées à la hauteur de leur contenu, le reste de la page réparti également entre elles */
+.sheet.a3.mnd{grid-template-rows:58mm auto auto auto auto 7mm!important}
+.frise.gd .ev{font-size:10.4pt;line-height:1.2}
+.frise.gd .ev b{font-size:9.6pt}
+.frise.gd .ev svg{width:13.5mm;height:13.5mm;margin-bottom:.8mm}
+.frise.gd .months span{font-size:8.2pt;height:6.2mm;padding-top:1.9mm}
 </style>
 <style id="pg"></style>
 </head>
@@ -2927,10 +2934,14 @@ function facts(P) {
 }
 
 // ---------- modules partagés ----------
-function frise(Y, F, n) {
+// g : version agrandie pour l'A3. Le texte grossit de 36 %, chaque événement prend la place libre jusqu'au suivant de sa rangée
+// (jamais de chevauchement) et ceux du haut sont ancrés au-dessus de la barre des mois, pour pousser vers le haut.
+function frise(Y, F, n, g) {
   const months = MABR.map((x, i) => i === F.m ? `<span style="background:var(--a);color:#fff;font-weight:500">${x} · toi !</span>` : `<span>${x}</span>`).join('');
-  const ev = Y.events.map(v => `<div class="ev" style="left:${v[0]}%;top:${v[1] ? 0 : '28.5mm'};width:${v[2]}mm">${v[3] ? u(v[3]) : ''}<b>${v[4]}</b>${v[5]}</div>`).join('');
-  return `<div class="frise mod"><span class="fig">Fig. ${n} · L'année en douze mois${F.m === '' ? ` <span style="color:var(--ink);opacity:.6">· indique ton mois de naissance pour y poser la pastille « toi »</span>` : ''}</span><div style="position:relative;height:45mm"><div class="months" style="position:absolute;left:0;right:0;top:22mm;margin:0">${months}</div>${ev}</div></div>`;
+  const L = 276, larg = v => { if (!g) return v[2]; const suiv = Y.events.filter(w => !w[1] === !v[1] && w[0] > v[0]).map(w => w[0]).sort((a, b) => a - b)[0]; return Math.min(v[2] * 1.36, ((suiv === undefined ? 100 : suiv) - v[0]) / 100 * L - (suiv === undefined ? 0 : 3)).toFixed(1); };
+  const pos = v => g ? (v[1] ? 'bottom:calc(100% - 37mm)' : 'top:46mm') : `top:${v[1] ? 0 : '28.5mm'}`;
+  const ev = Y.events.map(v => `<div class="ev" style="left:${v[0]}%;${pos(v)};width:${larg(v)}mm">${v[3] ? u(v[3]) : ''}<b>${v[4]}</b>${v[5]}</div>`).join('');
+  return `<div class="frise mod${g ? ' gd' : ''}"><span class="fig">Fig. ${n} · L'année en douze mois${F.m === '' ? ` <span style="color:var(--ink);opacity:.6">· indique ton mois de naissance pour y poser la pastille « toi »</span>` : ''}</span><div style="position:relative;height:${g ? 68 : 45}mm"><div class="months" style="position:absolute;left:0;right:0;top:${g ? 38 : 22}mm;margin:0">${months}</div>${ev}</div></div>`;
 }
 const receipt = (Y, F) => `<div class="receipt" style="margin:0 6mm"><div class="t">SUPÉRETTE DE L'ANNÉE<br>★ ${Y.year} ★</div>${Y.receipt.map(r => `<div class="r"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${Y.smic.map((r, i) => `<div class="r${i ? '' : ' tot'}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}<div class="r tot"><span>1 H DE SMIC =</span><span>${Y.tot}</span></div><div class="n">${Y.rnote}Ticket n° ${esc(F.num)} · Merci de ta naissance</div></div>`;
 const ticket = (Y, F) => `<div class="tk"><div class="l">${Y.ticket[0]}<b>${Y.ticket[1]}</b>Rang ${esc(F.ini)} · Place ${F.age} · ${Y.ticket[2]}</div><div class="rr">N° ${esc(F.num)}</div></div>`;
@@ -2956,14 +2967,14 @@ const qrSite = mm => { if (typeof qrcode !== 'function') return ''; if (!qrCache
 const foot = (P, txt, n) => `<div class="foot"><span class="mq">${embleme(P.embleme, 6.5)}<b>La Belle Année<i>.</i></b></span><span>Pour ${esc(P.prenom) || '…'} · ${txt}</span><span class="dr"><span>${n}<br><b>${SITE_WEB}</b></span>${qrSite(10)}</span></div>`;
 
 // ---------- gabarit 1 : le monde ----------
-function world(P) {
+function world(P, a3) {
   P = complet(P);
   const F = facts(P), Y = F.Y;
   const grid = (t, span, cols, o, n, tint) => `<div class="mod${tint ? ' tint' : ''}" style="grid-column:${span}${tint ? '' : ';padding-top:1mm'}"><span class="fig">Fig. ${n} · ${t}</span><div class="objs" style="grid-template-columns:repeat(${cols},1fr);align-content:start${cols === 1 ? ';gap:2mm' : ''}">${o.map(obj).join('')}</div></div>`;
-  return `<section class="sheet ${Y.cls}" data-w="300" data-h="400" style="grid-template-rows:${Y.rows}">
+  return `<section class="sheet mnd ${Y.cls}" data-w="300" data-h="400" style="grid-template-rows:${Y.rows}">
   <div class="head mod">${Y.arcs}<div class="yr">${Y.year}</div><div class="who"><small>L'almanach de</small><strong>${esc(P.prenom) || 'Prénom'}</strong><em>${dire(Y.tagline, F.m, F.e)}</em></div>
   <div class="badge"><svg viewBox="0 0 100 100" width="100%" height="100%"><use href="#i-burst"/></svg><div>Édition unique<b>${F.age} ans</b>${F.m === '' ? 'en ' + THIS : MOIS[F.m] + ' ' + THIS}</div></div></div>
-  ${frise(Y, F, 1)}
+  ${frise(Y, F, 1, a3)}
   <div class="mod" style="grid-column:1/5"><span class="fig">Fig. 2 · La une réinventée</span><div class="news"><div class="mast">${Y.news.mast}</div><div class="dl"><span>Édition ${F.m === '' ? 'spéciale' : 'de ' + MOIS[F.m] + ' ' + Y.year}</span><span>Tirage : 1 exemplaire</span></div><h3>${Y.news.h}</h3><svg class="pic" viewBox="0 0 100 100"><use href="#${Y.news.pic}"/></svg><p>${Y.news.p}</p><div class="cols">${Y.news.cols.map(c => `<div><h4>${c[0]}</h4><p>${c[1]}</p></div>`).join('')}</div></div>
   <div style="margin-top:5mm"><span class="hand" style="font-size:14pt">${dire(Y.newsHand, F.m, F.e)}</span></div></div>
   <div class="mod" style="grid-column:5/9"><span class="fig">Fig. 3 · Dans le porte-monnaie</span>${receipt(Y, F)}${Y.colB.replace('{ref76}', P.ref76 ? ', ' + esc(P.ref76) : '')}</div>
@@ -3123,7 +3134,7 @@ function fitCoin(root) {
 }
 
 // ===================== interface =====================
-const TPL = { monde: ['Recto · Le monde', P => S.fmt === 'a3' ? enA3(world(P)) : mondeA4(P)], histoire: ['Verso · La petite histoire', P => S.fmt === 'a3' ? enA3(family(P)) : histoireA4(P)], coinL: ['Petit coin · paysage', P => coin(P, true)], coinP: ['Petit coin · portrait', P => coin(P, false)] };
+const TPL = { monde: ['Recto · Le monde', P => S.fmt === 'a3' ? enA3(world(P, true)) : mondeA4(P)], histoire: ['Verso · La petite histoire', P => S.fmt === 'a3' ? enA3(family(P)) : histoireA4(P)], coinL: ['Petit coin · paysage', P => coin(P, true)], coinP: ['Petit coin · portrait', P => coin(P, false)] };
 let S = { tpl: 'monde', fmt: 'a4', P: JSON.parse(JSON.stringify(PRESETS.camille)) }; // fmt : format du recto verso, 'a4' ou 'a3'
 const PHOTOS = {};
 let FP = 0; // fond perdu en mm (rendu d'impression uniquement)
